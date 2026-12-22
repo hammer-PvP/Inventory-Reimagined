@@ -1,24 +1,27 @@
-# v0.1.2 — Public QA | Inventory Reimagined
+# Inventory Reimagined v0.1.3 — Public QA
 
-**Distribuição de testes públicos.** Voltada a Foundry VTT 14.371 com D&D5e 6.1.2.
+**Alvo:** Foundry VTT 14.371 + D&D5e 6.1.2. **Para testes públicos; não é stable homologada.**
 
-### Destaques
+## Principais novidades
 
-- Alternância **Grid / Native List**, preservando Favorites compacto e as bolsas no rodapé.
-- 20 slots no Character Panel, troca por arraste, remoção, dois conjuntos de armas e ocupação Two-Handed.
-- Integração **opcional** com DAS Core/Combat UI; também funciona sem DAS.
-- Bolsas com drag-and-drop para Favorites, Main Inventory, equipamentos e outros contêineres.
-- Sintonia nativa: ✦ equipado, ✶ dourado sintonizado, contador e menu de confirmação.
-- Sorting global, posições manuais persistentes, menu contextual e mais brilho por raridade.
-- Resumo de Attack/Damage a partir das Activities quando disponíveis.
+- Main Inventory: slots de referência baseados na carga máxima do Actor (`floor(kg / kgPorSlot)`), proporção 2 kg/slot configurável e margem padrão de **10 células vazias**, sem impedir itens extras.
+- Bags & Containers: drop em bolsa recolhida, movimentações de conteúdo com `system.container` nativo e abertura da Grid interna ao clicar no ícone da bolsa.
+- Quiver: indicação da capacidade nativa por quantidade (unidades dos stacks), conforme os valores editados pelo GM.
+- Weapon Sets: ajustes de drag entre UI DAS e paper doll; operação nativa segura quando DAS não está ativo.
+- Refinos de Sorting por peso e valor e atualização da documentação.
 
-### Atenção
+## Limite conhecido — DAS Combat UI 0.45.0
 
-A build passou em testes simulados no Chromium, mas **ainda não foi testada dentro do Foundry real**. Faça backup e utilize primeiro em um mundo de testes. Consulte `QA.md` e `README.md` para o roteiro e limites conhecidos.
+O DAS fornece métodos públicos para a barra que está exibindo o **mesmo Actor**. Não fornece mutação pública de Weapon Sets de um Actor arbitrário. A v0.1.3 evita escrever em flags privadas do DAS e bloqueia a troca se a barra estiver exibindo outro Actor, com aviso. **A compatibilidade bidirecional independente da seleção da barra não está concluída.**
 
-### Asset do release
+## Instalação e publicação
 
-**Nome exato:** `inventory-reimagined.zip`  
-O ZIP contém uma única pasta `inventory-reimagined/`, pronta para extrair em `Data/modules/`.
+- O pacote de instalação do Foundry contém a pasta única `inventory-reimagined/`, que deve ser extraída em `Data/modules/`.
+- A tag de release sugerida é `v0.1.3`.
+- Publique o asset com o nome **`inventory-reimagined.zip`**: o campo `download` do `module.json` aponta para `releases/latest/download/inventory-reimagined.zip`.
+- Coloque os arquivos do módulo **na raiz do branch `main`** para que `module.json` fique em `main/module.json`; o ZIP de distribuição mantém a pasta `inventory-reimagined/`.
+- Faça backup e execute a matriz em `QA.md` antes de habilitar em campanha de produção.
 
-**Para o GitHub reconhecer como Latest:** publique a tag `v0.1.2` em Releases, anexe `inventory-reimagined.zip` e **não marque como Pre-release**. Mantenha **Public QA** no título e na descrição para não apresentá-la como stable validada. O campo `download` de `module.json` depende deste nome exato do asset.
+## Testes
+
+Testes de sintaxe, regras puras e browser com DOM/Actor/Items simulados passaram. **Foundry real, DAS real, Item Piles e permissões de jogadores ainda precisam de QA.**

@@ -1,15 +1,28 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.1.2 — Public QA (testes abertos)**  
+**Versão 0.1.3 — Public QA (testes abertos)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
 
 > **Status:** Public QA, ainda não homologada em sessão Foundry real. Antes de ativar em campanhas, faça backup do mundo e teste numa cópia. A integridade de itens, permissões, comércio e combinações com módulos externos requerem QA no ambiente do GM. Veja `QA.md`.
 
+## Configuração do GM
+
+Em **Game Settings → Configure Settings → Module Settings**, ajuste as configurações do Inventory Reimagined:
+
+| Opção | Padrão | Como usar |
+|---|---:|---|
+| Enable inventory skin | Ativado (por cliente) | Exibe ou oculta a skin após recarregar/reabrir a ficha. |
+| Kg de capacidade por slot | 2 kg | Selecione o preset 1, 2, 5 ou Custom. É referência visual, não peso por Item. |
+| Custom kg por slot | 2 kg | Usado quando o preset Custom for selecionado. |
+| Células vazias de reserva | 10 | Define a margem de células extras; não é limite. |
+
+O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A capacidade máxima vem do D&D5e; unidades imperiais são convertidas com a constante do sistema.
+
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.2**.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.3**.
 2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
@@ -55,7 +68,7 @@ Abaixo do retrato: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Os p
 - Armas com propriedade `Two-Handed` obrigatória reservam a mão secundária. Armas `Versatile` podem coexistir com escudo. A escolha de modo/Activity da rolagem é responsabilidade do D&D5e ou DAS, conforme o ambiente; o módulo não edita os danos originais.
 - A faixa compacta abaixo das armas utiliza os rótulos derivados de Attack e Damage fornecidos pelas Activities quando esses dados estão disponíveis. Caso contrário, o jogador pode abrir/executar a Activity nativa.
 
-**Com DAS Combat UI ativo:** o Inventory Reimagined **lê** os conjuntos do DAS e envia comandos de organização e ativação à API pública `bar.setWeaponSlot` / `bar.selectWeaponSet` quando a barra está exibindo **o mesmo Actor**. Não edita as flags do DAS. Quando a barra não estiver mostrando esse Actor, a operação de conjunto fica bloqueada em vez de provocar sincronização conflitante. Transformações e casos avançados do DAS continuam exigindo teste real.
+**Com DAS Combat UI ativo:** o Inventory Reimagined lê os conjuntos do DAS e encaminha ações à API pública `bar.setWeaponSlot` / `bar.selectWeaponSet` **quando a barra está exibindo o mesmo Actor**. O arraste originado em slot da UI do DAS também é reconhecido quando contém o payload esperado. Isso não exige token na Scene para o funcionamento básico do Inventory Reimagined, mas a API pública do DAS Combat UI 0.45.0 **não expõe alteração de conjuntos por Actor arbitrário**. Se a barra exibir outro Actor, as operações de conjuntos ficam **bloqueadas com aviso**; os estados privados do DAS não são escritos diretamente. **A interoperabilidade bidirecional sem depender da seleção da barra ainda é uma limitação conhecida desta Public QA**, e deve ser validada antes de afirmar compatibilidade total.
 
 **Sem DAS:** dois conjuntos independentes armazenados pelo Inventory Reimagined e troca dos estados `system.equipped` usando operações normais dos documentos D&D5e. Em ambos os casos, itens de conjuntos inativos permanecem visíveis no painel.
 
@@ -67,7 +80,11 @@ Ordem visual: **carga e contêineres nativos → contador de Attunement → Sear
 - **Native List:** lista original do D&D5e, com colunas, ações, ataques e dados detalhados. Só muda a apresentação do **Main Inventory**. Favorites e Bags & Containers permanecem no mesmo local nos dois modos.
 - **Search** e **Sort** agem na Grid. Os modos são **Manual**, Name, Quantity, Rarity, Weight e Value. Na Native List prevalecem controles e ordenação nativos.
 - **Manual:** segure/arraste o Item até uma célula vazia ou ocupada. A posição é salva em flags; o documento não é recriado. Ao usar filtros, limpe a pesquisa antes de reorganizar.
-- A capacidade visual inicial é **1.000**, configurável pelo GM. Essa é uma previsão visual, **não um limite de transferência ou item**. A grid mostra inicialmente apenas as células necessárias e um mínimo de 32; não cria mil caixas vazias em toda renderização.
+- A quantidade de **slots de referência** é calculada a partir da capacidade máxima de carga do Actor, com o padrão **2 kg / slot** e arredondamento **sempre para baixo**. O valor exibido é apenas um indicador visual (por exemplo, `55/60`), **não um limite de recebimento**: mesmo acima da referência, o jogador ainda pode adicionar itens. O peso total e Encumbrance continuam sendo calculados pelo D&D5e.
+- A Grid mostra **todos os itens existentes + 10 células vazias** por padrão, sem desenhar todos os slots de referência. Uma posição manual mais distante também permanece acessível.
+- Em **Game Settings → Configure Settings → Module Settings → Inventory Reimagined**, o GM pode selecionar **1, 2 ou 5 kg/slot** ou um valor **Custom**, além da margem de células vazias (**5–30**, padrão 10).
+- Força temporária, tamanho e outros efeitos que alterem a carga máxima do Actor são refletidos quando o Game System atualizar o valor derivado; nada é apagado ou movido pela mudança no contador.
+- A configuração legada de **1.000** é somente reserva técnica para compatibilidade/migração de inventários antigos; não aparece como capacidade do personagem nem como teto de itens.
 
 ## Favorites
 
@@ -83,6 +100,11 @@ Cada Item de tipo `container` ganha uma seção própria e expansível no rodap�
 - **Da bolsa para slot do corpo:** equipa pelo fluxo da ficha, quando permitido.
 - **Clique:** usa o item/Activity nativa quando disponível, caso contrário abre seus detalhes.
 - **Botão direito:** menu contextual. **↗** abre a ficha nativa do contêiner.
+- **Clique no ícone de contêiner da área superior:** expande e localiza a **nossa Grid** correspondente no rodapé, em vez de abrir diretamente a lista nativa.
+- **Bolsa recolhida:** arrastar um Item para seu cabeçalho guarda-o nela, mesmo sem expandir a bolsa.
+- **Quiver por quantidade:** o medidor utiliza o valor atual de capacidade do documento (`system.computeCapacity()`); se o GM altera 20 para 40, a indicação acompanha essa mudança. Dez stacks de duas flechas são dez células visuais, mas vinte unidades para o contador.
+- **Contêiner por peso:** exibe os valores de peso fornecidos pelo sistema, sem converter peso automaticamente em quantidade de células.
+- **Contêiner por volume:** volume nominal é mostrado quando disponível; como o D&D5e não fornece volume individual confiável para todos os itens, o módulo **não inventa validação de volume**.
 
 Somente movimentos dentro do **mesmo Actor** são interceptados pela nova Grid. Drops externos (Item Piles, outra ficha, compêndio) devem usar o caminho nativo e exigem validação diferencial antes de uso em produção.
 
@@ -100,12 +122,12 @@ Use o botão direito no cartão do Main Inventory, no Item de uma Bag ou no slot
 
 - **Ainda sem QA real no Foundry 14.371.** Testes realizados contra fontes exatas e simulação em Chromium; resultados não substituem testes numa sessão.
 - Não instala nem modifica DAS, Item Piles ou D&D5e. Não aciona GM sockets nem atualizações privilegiadas para equipar outros Actors.
-- Não implementa esquema de comércio próprio, migrador, overflow operacional ou enforcement de 1.000 slots.
+- Não implementa esquema de comércio próprio, migrador nem restrição operacional por número de slots. A referência de 1.000 não é limite; não há overflow forçado por contagem visual.
 - A seleção de modo `Versatile` durante um ataque continua delegada à Activity/DAS. Não se aplica um modificador próprio de dano.
 - Itens aninhados são mostrados até cinco níveis, de acordo com o limite de profundidade de contêineres D&D5e.
 - O gesto usa drag-and-drop HTML5; o temporizador de clique prolongado de 300 ms permanece pendente.
 - Se um módulo externo impedir a escrita por hooks/permissões, a operação pode ser recusada; não se tenta contornar a proteção.
-- O HUD da barra DAS controlando outro Actor não é alterado pelo Inventory Reimagined.
+- **Limitação DAS:** quando o Combat UI está ativo e a barra aponta para outro Actor, não conseguimos editar os Weapon Sets pelo contrato público disponível; a operação é recusada em vez de alterar flags internas.
 
 ## Ajuda para relatar bugs
 

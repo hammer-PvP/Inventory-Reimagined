@@ -1,5 +1,19 @@
 # Changelog — Inventory Reimagined
 
+## v0.1.3 — Public QA — 2026-12-22
+
+- **Main Inventory:** contador de slots de referência baseado na carga máxima nativa, proporção configurável (1/2/5 kg ou custom; 2 kg padrão), `Math.floor` e recálculo após mudanças do Actor; sem limitar recebimento de itens pelo número de células.
+- **Grid compacta:** itens existentes + margem configurável de células vazias (padrão 10), preservando posições manuais mais distantes; o antigo 1.000 fica como referência técnica legada, não capacidade normal.
+- **Bolsas:** drop no cabeçalho de contêiner recolhido, movimentação bolsa ↔ Main Inventory / Native List, continuação do Item original com `system.container` nativo e destino de Favoritos sem transferência.
+- **Navegação de contêineres:** clique no ícone da bolsa da área superior expande/localiza sua própria Grid; ficha nativa disponível pelo controle de detalhes.
+- **Quivers e capacidades especiais:** leitura do `computeCapacity()` nativo (quantidade de unidades, peso, capacidade nominal por volume) sem valor hardcoded; não inventa volume por Item.
+- **Weapon Sets:** ajustes de movimentação e dados de origem de drag provenientes do DAS; troca de Two-Handed com escudo verificada em testes de DOM simulado, preservando a atualização nativa de `system.equipped` no modo sem DAS.
+- **Ordenação:** peso convertido para unidade configurada e valor monetário normalizado antes de comparar pilhas.
+- **QA automatizado:** testes puros e Chromium com Actor/Item/APIs simulados. **Ainda não homologada em Foundry real.**
+
+**Limitação conhecida:** DAS Combat UI 0.45.0 não oferece API pública de escrita de Weapon Sets por Actor arbitrário; com outro Actor exibido na barra, a operação é recusada. Integração bidirecional sem depender da barra permanece pendente.
+
+
 ## v0.1.2 — Public QA — 2026-12-22
 
 - Character Panel: 20 slots aprovados, ícones visuais por Actor, quatro mãos na ordem espada/escudo, espada/escudo.

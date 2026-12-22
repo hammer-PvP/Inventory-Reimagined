@@ -8,7 +8,7 @@
     "Bags": "Bags & containers",
     "Favorites": "Favorites",
     "VisualSlots": "Configured visual capacity",
-    "Preview": "v0.1.2 · Public QA",
+    "Preview": "v0.1.3 · Public QA",
     "Search": "Search inventory...",
     "Sort": "Visual sort",
     "SortManual": "Manual (drag to place)",
@@ -23,9 +23,15 @@
     "NoContents": "Empty container",
     "Equipped": "Equipped",
     "Unequipped": "Unequipped",
-    "SlotsSettings": "Main inventory visual capacity (GM)",
-    "SlotsHint": "Default 1000 visual cells. Does not block transfers or modify item quantities; manual positions use Actor flags.",
+    "SlotsSettings": "Legacy migration buffer (hidden)",
+    "SlotsHint": "Not enforced as a capacity limit. Kept for legacy settings; migration reference 1000.",
     "ReadOnlySlots": "Drag to equip, remove, or swap; respects native permissions.",
-    "Compatible": "Actions and transactions remain native"
+    "Compatible": "Actions and transactions remain native",
+    "KgPerSlotPreset": "Kg of carrying capacity per reference slot (GM)",
+    "KgPerSlotHint": "Visual guidance from the Actor’s native maximum carrying capacity. Never blocks items or determines encumbrance.",
+    "CustomKgPerSlot": "Custom kg per reference slot (GM)",
+    "CustomKgPerSlotHint": "Used only for the Custom preset. Rounding always uses floor.",
+    "EmptyMargin": "Spare empty cells (GM)",
+    "EmptyMarginHint": "Display this many extra empty cells beyond the contents. Default 10. Not an item limit."
   }
 }

@@ -8,7 +8,7 @@
     "Bags": "Bolsas e contêineres",
     "Favorites": "Favoritos",
     "VisualSlots": "Capacidade visual configurada",
-    "Preview": "v0.1.2 · Public QA",
+    "Preview": "v0.1.3 · Public QA",
     "Search": "Buscar no inventário...",
     "Sort": "Ordenar visualmente",
     "SortManual": "Manual (arrastar)",
@@ -23,9 +23,15 @@
     "NoContents": "Contêiner vazio",
     "Equipped": "Equipado",
     "Unequipped": "Não equipado",
-    "SlotsSettings": "Capacidade visual do inventário principal (GM)",
-    "SlotsHint": "Padrão de 1.000 células visuais. Não limita transações nem transfere itens; posições manuais são armazenadas em flags.",
+    "SlotsSettings": "Reserva técnica para migração (legado)",
+    "SlotsHint": "Não aplicada como limite de inventário. Preserva a configuração anterior; referência de migração: 1.000.",
     "ReadOnlySlots": "Arraste para equipar, remover ou trocar; respeita permissões nativas.",
-    "Compatible": "Ações e transações continuam nativas"
+    "Compatible": "Ações e transações continuam nativas",
+    "KgPerSlotPreset": "Kg de capacidade por slot (GM)",
+    "KgPerSlotHint": "Referência visual baseada na carga máxima nativa do Actor. Não limita recebimento nem define Encumbrance.",
+    "CustomKgPerSlot": "Kg por slot personalizado (GM)",
+    "CustomKgPerSlotHint": "Usado somente quando o preset for Custom. A conta usa arredondamento para baixo.",
+    "EmptyMargin": "Células vazias de reserva (GM)",
+    "EmptyMarginHint": "Mostra esta quantidade de células após os itens existentes. Padrão: 10. Não é limite de itens."
   }
 }
