@@ -1,6 +1,6 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.1.3 — Public QA (testes abertos)**  
+**Versão 0.1.4 — Public QA (testes abertos)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
@@ -22,7 +22,7 @@ O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A 
 
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.3**.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.4**.
 2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
@@ -68,7 +68,9 @@ Abaixo do retrato: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Os p
 - Armas com propriedade `Two-Handed` obrigatória reservam a mão secundária. Armas `Versatile` podem coexistir com escudo. A escolha de modo/Activity da rolagem é responsabilidade do D&D5e ou DAS, conforme o ambiente; o módulo não edita os danos originais.
 - A faixa compacta abaixo das armas utiliza os rótulos derivados de Attack e Damage fornecidos pelas Activities quando esses dados estão disponíveis. Caso contrário, o jogador pode abrir/executar a Activity nativa.
 
-**Com DAS Combat UI ativo:** o Inventory Reimagined lê os conjuntos do DAS e encaminha ações à API pública `bar.setWeaponSlot` / `bar.selectWeaponSet` **quando a barra está exibindo o mesmo Actor**. O arraste originado em slot da UI do DAS também é reconhecido quando contém o payload esperado. Isso não exige token na Scene para o funcionamento básico do Inventory Reimagined, mas a API pública do DAS Combat UI 0.45.0 **não expõe alteração de conjuntos por Actor arbitrário**. Se a barra exibir outro Actor, as operações de conjuntos ficam **bloqueadas com aviso**; os estados privados do DAS não são escritos diretamente. **A interoperabilidade bidirecional sem depender da seleção da barra ainda é uma limitação conhecida desta Public QA**, e deve ser validada antes de afirmar compatibilidade total.
+**Com DAS Combat UI 0.45.0 ativo:** o Inventory Reimagined lê os Weapon Sets do DAS. Quando sua barra está exibindo o mesmo Actor, usa `bar.setWeaponSlot` e `bar.selectWeaponSet`. **Se não houver token na Scene, não houver token selecionado ou a barra estiver em outro Actor**, o Inventory Reimagined utiliza um adaptador que importa, em tempo de execução, funções exportadas do próprio DAS e aplica a operação **ao Actor da ficha**. A identidade do Actor vem da ficha, nunca da seleção da Scene. O arraste originado na UI do DAS é reconhecido quando contém o payload esperado. O DAS não é copiado nem modificado.
+
+**Atenção:** o adaptador alternativo usa exports internos da versão específica **DAS Combat UI 0.45.0**, não uma API pública estável de mutação por Actor. Outros releases do Combat UI exigem revalidação e a integração pode recusar a operação caso o contrato mude. O código foi testado com algoritmos reais do DAS e Actors simulados, **mas ainda não foi homologado no Foundry real**. É indispensável testar Set 1/2, bônus de AC do escudo, presença/ausência de token e operações entre clientes antes de usar em produção.
 
 **Sem DAS:** dois conjuntos independentes armazenados pelo Inventory Reimagined e troca dos estados `system.equipped` usando operações normais dos documentos D&D5e. Em ambos os casos, itens de conjuntos inativos permanecem visíveis no painel.
 
@@ -127,7 +129,7 @@ Use o botão direito no cartão do Main Inventory, no Item de uma Bag ou no slot
 - Itens aninhados são mostrados até cinco níveis, de acordo com o limite de profundidade de contêineres D&D5e.
 - O gesto usa drag-and-drop HTML5; o temporizador de clique prolongado de 300 ms permanece pendente.
 - Se um módulo externo impedir a escrita por hooks/permissões, a operação pode ser recusada; não se tenta contornar a proteção.
-- **Limitação DAS:** quando o Combat UI está ativo e a barra aponta para outro Actor, não conseguimos editar os Weapon Sets pelo contrato público disponível; a operação é recusada em vez de alterar flags internas.
+- **Compatibilidade DAS 0.45.0:** o caminho sem Actor na barra depende das funções exportadas dessa versão específica e precisa de QA real. Com versões diferentes, a operação pode ser recusada por segurança; não se simula token nem se altera a instalação do DAS.
 
 ## Ajuda para relatar bugs
 

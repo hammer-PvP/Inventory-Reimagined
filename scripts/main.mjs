@@ -1,9 +1,10 @@
 /**
- * Inventory Reimagined — v0.1.3 Public QA.
+ * Inventory Reimagined — v0.1.4 Public QA.
  * D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
 import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot } from "./inventory-rules.mjs";
+import { loadDASActorBridge, cachedDASActorBridge } from "./das-actor-bridge.mjs";
 const MODULE_ID = "inventory-reimagined";
 const log = (...args) => console.info(`[${MODULE_ID}]`, ...args);
 const states = new WeakMap();
@@ -52,13 +53,24 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   if (game.system.id !== "dnd5e") return;
   if (game.system.version !== "6.1.2") {
-    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.1.3 targets 6.1.2.`);
+    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.1.4 targets 6.1.2.`);
     return; // fail closed on a system version not inspected
   }
   try {
     const response = await fetch(`modules/${MODULE_ID}/data/placeholders.json`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     curations = await response.json();
+    // Actor-scoped bridge is optional: loading DAS never requires a token.
+    if (game.modules.get("darsh-dnd-ui")?.active) {
+      loadDASActorBridge().then(() => {
+        // An already open sheet may have rendered before DAS modules loaded.
+        // Refresh its slots from the actor-scoped DAS layout, not local flags.
+        for (const app of activeApps) {
+          const root = rootOf(app);
+          if (root?.isConnected) refreshSheet(app, root);
+        }
+      }).catch(error => console.warn(`[${MODULE_ID}] DAS actor integration unavailable`, error));
+    }
     log("D&D5e native-first skin ready; Foundry", game.version);
   } catch (error) {
     console.error(`[${MODULE_ID}] Could not load curated slot images`, error);
@@ -193,12 +205,13 @@ function weaponSetState(actor) {
       sets: [0, 1].map(i => [0, 1].map(hand => weaponRefToItem(actor, sets[i]?.[hand])))
     };
   }
-  // DAS may have a stored layout even when its bar is showing a different Actor.
-  // Reading that layout is safe; write/switch operations remain blocked until the bar matches.
+  // DAS's actor-scoped layout is authoritative even without a token or HUD.
+  // The bridge also handles layout stored on an original Actor for Wild Shape.
   if (game.modules.get("darsh-dnd-ui")?.active) {
-    const raw=actor.getFlag("darsh-dnd-ui","layout")?.weapons;
-    if(raw?.sets){
-      return {das:null,active:Number(raw.active??0),sets:[0,1].map(i=>[0,1].map(hand=>
+    const bridge = cachedDASActorBridge();
+    const raw = bridge ? bridge.view(actor)?.weapons : actor.getFlag("darsh-dnd-ui", "layout")?.weapons;
+    if (raw?.sets) {
+      return {das:null, active:Number(raw.active??0), sets:[0,1].map(i=>[0,1].map(hand=>
         weaponRefToItem(actor,raw.sets[i]?.[hand])))};
     }
   }
@@ -351,11 +364,30 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
       return true;
     },"DAS rejected the weapon change.");
   }
-  if(game.modules.get("darsh-dnd-ui")?.active){
-    // DAS UI 0.45 has no public actor-scoped mutator. Editing its private
-    // layout while the bar shows another actor risks duplicating equipment and
-    // breaking AC. An explicit refusal is safer than silent divergence.
-    return inform("DAS cannot safely edit this Actor through its current public API. An actor-scoped DAS API is required.");
+  if (game.modules.get("darsh-dnd-ui")?.active) {
+    // DAS 0.45.0 exports the same layout/move/equip routines used by its Bar.
+    // Invoke them on THIS sheet Actor, never on a selected canvas token.
+    return safeOperation(async () => {
+      const bridge = await loadDASActorBridge();
+      if (!bridge) throw new Error("DAS actor bridge unavailable.");
+      const from = sourceSlot && WEAPONS.includes(sourceSlot) ? {
+        set: Number(sourceSlot.split(":")[1]) - 1,
+        hand: sourceSlot.startsWith("offhand") ? 1 : 0
+      } : null;
+      const displaced = ws.sets[set]?.[hand];
+      const result = await bridge.place(actor, set, hand, item, from);
+      if (item?.system?.container) await item.update({ "system.container": null });
+      if (sourceSlot && !WEAPONS.includes(sourceSlot)) {
+        const saved = savedSlots(actor);
+        if (displaced && displaced.id !== item?.id) saved[sourceSlot] = displaced.id;
+        else delete saved[sourceSlot];
+        await writeSlots(actor, saved);
+      }
+      // DAS is canonical for both inactive and active weapon sets.
+      // The returned hand may differ when DAS automatically routes Off -> Main.
+      refreshSheet(app, root);
+      return !!result;
+    }, "Could not update this Actor's DAS Weapon Sets.");
   }
   return safeOperation(async()=>{
     const saved=savedSlots(actor);
@@ -404,8 +436,15 @@ async function switchWeaponSet(app, root, next) {
     if(!ws.das.canEdit)return inform("DAS weapon set switching is locked.");
     return safeOperation(async()=>{await ws.das.selectWeaponSet(next);refreshSheet(app,root);return true;});
   }
-  if(game.modules.get("darsh-dnd-ui")?.active)
-    return inform("DAS needs an actor-scoped public API to switch this character while the bar shows another Actor.");
+  if (game.modules.get("darsh-dnd-ui")?.active) {
+    return safeOperation(async () => {
+      const bridge = await loadDASActorBridge();
+      if (!bridge) throw new Error("DAS actor bridge unavailable.");
+      await bridge.switchTo(actor, next);
+      refreshSheet(app, root);
+      return true;
+    }, "Could not switch this Actor's DAS Weapon Set.");
+  }
   return safeOperation(async()=>{
     const saved=savedSlots(actor);
     await syncLocalWeapons(actor,saved,next);

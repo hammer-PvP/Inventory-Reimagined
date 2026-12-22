@@ -2,7 +2,7 @@
   "id": "inventory-reimagined",
   "title": "Inventory Reimagined",
   "description": "D&D5e character paper doll and alternative Inventory Grid / Native List, native containers, dynamic visual slot reference and optional DAS integration (Public QA).",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "authors": [
     {
       "name": "Hammer-PvP"

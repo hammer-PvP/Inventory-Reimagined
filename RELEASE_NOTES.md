@@ -1,27 +1,24 @@
-# Inventory Reimagined v0.1.3 — Public QA
+# Inventory Reimagined v0.1.4 — Public QA
 
-**Alvo:** Foundry VTT 14.371 + D&D5e 6.1.2. **Para testes públicos; não é stable homologada.**
+**Alvo:** Foundry 14.371 / D&D5e 6.1.2 / DAS Combat UI 0.45.0 (opcional). **Versão de testes, não homologada como stable.**
 
-## Principais novidades
+## Correção principal
 
-- Main Inventory: slots de referência baseados na carga máxima do Actor (`floor(kg / kgPorSlot)`), proporção 2 kg/slot configurável e margem padrão de **10 células vazias**, sem impedir itens extras.
-- Bags & Containers: drop em bolsa recolhida, movimentações de conteúdo com `system.container` nativo e abertura da Grid interna ao clicar no ícone da bolsa.
-- Quiver: indicação da capacidade nativa por quantidade (unidades dos stacks), conforme os valores editados pelo GM.
-- Weapon Sets: ajustes de drag entre UI DAS e paper doll; operação nativa segura quando DAS não está ativo.
-- Refinos de Sorting por peso e valor e atualização da documentação.
+A ficha do Inventory Reimagined pode agora tentar equipar, substituir e alternar Set 1/2 com o DAS Combat UI ativo **sem precisar selecionar token, ter token na Scene ou apontar o HUD do DAS para o Actor da ficha**. Com o mesmo Actor na barra, usa a API pública; nos outros casos, utiliza um adaptador opcional por Actor que chama os algoritmos exportados do DAS 0.45.0 em tempo de execução.
 
-## Limite conhecido — DAS Combat UI 0.45.0
+- Não cria, clona ou redistribui documentos Item.
+- Mantém as regras de Two-Handed, Shield e bloqueio de organização do DAS.
+- Com DAS ausente, mantém o comportamento nativo independente da v0.1.3.
+- Preserva Main Inventory, Bags & Containers, Favorites, Attunement e os dois modos Grid/Native List existentes na v0.1.3.
 
-O DAS fornece métodos públicos para a barra que está exibindo o **mesmo Actor**. Não fornece mutação pública de Weapon Sets de um Actor arbitrário. A v0.1.3 evita escrever em flags privadas do DAS e bloqueia a troca se a barra estiver exibindo outro Actor, com aviso. **A compatibilidade bidirecional independente da seleção da barra não está concluída.**
+## Cuidados e QA
 
-## Instalação e publicação
+A integração alternativa depende de funções **internas exportadas** do DAS Combat UI **0.45.0**, e não de API pública estável. Se a versão do DAS mudar, revalidar antes de assumir compatibilidade. Testes automatizados passaram com código DAS real e documentos simulados; **não foi validado ainda em instância Foundry real**, nem em operações concorrentes multiusuário. Veja `QA.md`.
 
-- O pacote de instalação do Foundry contém a pasta única `inventory-reimagined/`, que deve ser extraída em `Data/modules/`.
-- A tag de release sugerida é `v0.1.3`.
-- Publique o asset com o nome **`inventory-reimagined.zip`**: o campo `download` do `module.json` aponta para `releases/latest/download/inventory-reimagined.zip`.
-- Coloque os arquivos do módulo **na raiz do branch `main`** para que `module.json` fique em `main/module.json`; o ZIP de distribuição mantém a pasta `inventory-reimagined/`.
-- Faça backup e execute a matriz em `QA.md` antes de habilitar em campanha de produção.
+## Publicação
 
-## Testes
+1. Do arquivo externo `inventory-reimagined 0.1.4.zip`, obtenha o `module.json` para a raiz do repositório (branch `main`).
+2. Anexe o arquivo **`inventory-reimagined.zip`** contido no ZIP externo ao release com tag `v0.1.4`.
+3. O manifesto usa a URL de Latest: `https://github.com/hammer-PvP/Inventory-Reimagined/releases/latest/download/inventory-reimagined.zip`.
 
-Testes de sintaxe, regras puras e browser com DOM/Actor/Items simulados passaram. **Foundry real, DAS real, Item Piles e permissões de jogadores ainda precisam de QA.**
+**O ZIP interno contém os arquivos do módulo na raiz**; para instalação manual, extraia seu conteúdo dentro da pasta `Data/modules/inventory-reimagined/`.

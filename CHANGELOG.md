@@ -1,5 +1,15 @@
 # Changelog — Inventory Reimagined
 
+## v0.1.4 — Public QA — 2026-12-22
+
+- **DAS sem token:** novo adaptador opcional por Actor para Weapon Sets. Equipar, substituir ou alternar conjuntos pelo Inventory Reimagined não exige token selecionado ou personagem ativo na barra do DAS Combat UI 0.45.0.
+- **Compatibilidade:** quando a barra DAS controla o mesmo Actor, mantém o fluxo da API pública; caso contrário, importa em tempo de execução as funções originais exportadas do DAS 0.45.0 para aplicar a mudança diretamente ao Actor da ficha, respeitando bloqueios.
+- **Integridade:** serialização de operações por Actor, checagem de propriedade, uso dos IDs dos Items existentes e tentativa de rollback do layout quando a atualização nativa falha. Nenhum Item é criado pelo adaptador.
+- **DAS opcional:** sem DAS, o controlador nativo do Inventory Reimagined permanece independente.
+- **QA executado:** verificação de sintaxe, testes com algoritmos originais do DAS e documentos simulados (sem token, escudo/Two-Handed, dois Actors, rollback) e smoke de UI em navegador simulado.
+
+**Limitação:** integração testada especificamente com DAS Combat UI 0.45.0; a API interna não é contrato público estável. Ainda falta QA no Foundry real, especialmente simultaneidade entre jogadores e interação com o HUD.
+
 ## v0.1.3 — Public QA — 2026-12-22
 
 - **Main Inventory:** contador de slots de referência baseado na carga máxima nativa, proporção configurável (1/2/5 kg ou custom; 2 kg padrão), `Math.floor` e recálculo após mudanças do Actor; sem limitar recebimento de itens pelo número de células.
