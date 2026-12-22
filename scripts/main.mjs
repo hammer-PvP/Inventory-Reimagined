@@ -1,10 +1,11 @@
 /**
- * Inventory Reimagined — v0.1.5 Public QA.
+ * Inventory Reimagined — v0.2.0 Public QA.
  * D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
 import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot } from "./inventory-rules.mjs";
 import { loadDASActorBridge, cachedDASActorBridge } from "./das-actor-bridge.mjs";
+import { mountSidebarOverlay, releaseSidebarOverlay } from "./sidebar-layout.mjs";
 const MODULE_ID = "inventory-reimagined";
 const log = (...args) => console.info(`[${MODULE_ID}]`, ...args);
 const states = new WeakMap();
@@ -178,6 +179,7 @@ function mount(app) {
   }
   activeApps.add(app);
   mountSidebar(app, root, state);
+  mountSidebarOverlay(root); // Sidebar alone rises into unused header space; native center is untouched.
   mountInventory(app, root, state);
 }
 
@@ -1244,4 +1246,4 @@ Hooks.on("updateItem",item=>refreshAffected(item.parent));
 Hooks.on("createItem",item=>refreshAffected(item.parent));
 Hooks.on("deleteItem",item=>refreshAffected(item.parent));
 Hooks.on("updateActor",actor=>refreshAffected(actor));
-Hooks.on("closeApplicationV2",app=>activeApps.delete(app));
+Hooks.on("closeApplicationV2",app=>{ const root=rootOf(app); if(root)releaseSidebarOverlay(root); activeApps.delete(app); });

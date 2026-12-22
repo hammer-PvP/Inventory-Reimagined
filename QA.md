@@ -1,4 +1,4 @@
-# Matriz de QA — v0.1.5 Public QA
+# Matriz de QA — v0.2.0 Public QA
 
 **Alvo:** Foundry 14.371 / D&D5e 6.1.2. Testes automatizados com mocks não comprovam compatibilidade in-game.
 
@@ -66,3 +66,16 @@ Executados: `node --check` em ambos os scripts, `test-rules.mjs` (cálculo, marg
 - `node --check` dos ES modules.
 - Chromium com HTML/Actor/Item simulados: montagem de 20 slots, ordem `Paper Doll → Combat → Character Details`, painel compacto de 47px, cabeçalho reduzido, aviso GM uma vez por mundo, re-render idempotente, drop no slot consumido antes do handler nativo e IDs de Item inalterados.
 - **Ainda necessário:** repetir IR-25 a IR-31 em uma instância Foundry V14.371 com D&D5e 6.1.2 e módulos DAS/Item Piles reais. Testes simulados não provam ausência de duplicação em todas as combinações.
+
+## Verificações específicas da v0.2.0 (hotfix sidebar)
+
+| ID | Cenário | Critério |
+|---|---|---|
+| IR-32 | Details com módulo ativo vs ficha nativa | Cabeçalho com altura e estilo nativos; Ability Scores, Skills, Saves sem interferência CSS do IR. |
+| IR-33 | Alternar Details / Features / Spells / Inventory | Somente sidebar esquerda e aba Inventory recebem a skin; nenhuma regressão de geometria central. |
+| IR-34 | Nome curto / nome longo / multiclasses | O Paper Doll começa abaixo do texto real; o recuo diminui conforme o texto cresce. |
+| IR-35 | Collapse/Expand Sidebar | O controle delega à ação original do D&D5e; a grade central expande/recolhe normalmente. |
+| IR-36 | 1920×1080 e janela redimensionada | Slots acessíveis e rolagem vertical da sidebar independente do centro. |
+| IR-37 | Re-render e fechamento | Sem duplicação do Paper Doll, portal ou botão de collapse; retorno do DOM original ao fechar/desativar. |
+
+A bateria do hotfix foi executada em Chromium **com uma estrutura DOM simulada** usando os seletores/CSS do D&D5e 6.1.2. Isso não substitui testes in-game. Todas as verificações de integridade e integração das versões anteriores continuam necessárias.

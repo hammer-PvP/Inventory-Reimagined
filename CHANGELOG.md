@@ -1,5 +1,14 @@
 # Changelog — Inventory Reimagined
 
+## v0.2.0 — Public QA — 2026-12-22
+
+- **Hotfix de isolamento da ficha:** remove as regras da v0.1.5 que alteravam altura, linhas e tipografia do `.sheet-header` global, causa da regressão em Ability Scores / Skills / Saving Throws na aba Details.
+- **Sidebar retrátil independente:** desloca apenas a coluna original do Character Panel para cima, usando o espaço vazio abaixo do nome e classe. Preserva seu conteúdo e seus listeners nativos; não altera a área central, a estrutura de tabs nem a rolagem do Main Content.
+- **Nome longo / multiclasse:** o deslocamento é medido a partir da borda inferior real do nome/classe, diminuindo automaticamente se os textos ocuparem mais linhas.
+- **Collapse Sidebar:** mantém o botão de colapso funcional e a grade nativa expandida/recolhida; o controle visível encaminha à ação original do D&D5e.
+- **Escopo mínimo:** não modifica os sistemas de equipamento, DAS, Item Piles, contêineres, favoritos, Attunement, capacidade, sorting ou a faixa Weapon/Spellcasting já aprovada.
+- **QA local:** verificação de sintaxe, testes de geometria comparando cabeçalho/Skills/Saves antes/depois, colapso/reabertura, rerender idempotente, restauração da sidebar e nome longo em Chromium simulado. **QA no Foundry real permanece obrigatório.**
+
 ## v0.1.5 — Public QA — 2026-12-22
 
 - **Character Panel:** Paper Doll e os 20 slots no topo da sidebar, Weapon Sets na base do retrato, resumo de combate abaixo e Character Details (campos nativos) ao final, preservando a edição e as rolagens.

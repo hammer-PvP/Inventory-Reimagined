@@ -1,6 +1,6 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.1.5 — Public QA (testes abertos)**  
+**Versão 0.2.0 — Public QA (testes abertos)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
@@ -22,7 +22,7 @@ O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A 
 
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.5**.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.0**.
 2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
@@ -48,11 +48,11 @@ Essas medidas reduzem o risco de duplicação, mas **a causa histórica não foi
 
 ## Character Panel
 
-O cabeçalho original mantém o **nome do personagem, a classe e o nível**, sem duplicá-los na sidebar. A altura é responsiva para reduzir a faixa vazia: nomes extensos ou descrições multiclasses podem ocupar mais espaço sem cobrir o retrato. No modo editável, o nome permanece um campo nativo de texto e pode truncar visualmente em janelas estreitas, sem perder o valor salvo.
+O cabeçalho original mantém o **nome do personagem, a classe e o nível**, sem duplicá-los na sidebar. O cabeçalho global usa **a geometria original do D&D5e 6.1.2**, sem redução da altura nem mudanças na grade dos atributos. A sidebar esquerda aproveita uma parte do espaço vazio abaixo do nome/classe, respeitando a posição real desses textos; com nomes longos, ela sobe menos ou mantém a posição original. O nome continua sendo o campo nativo de edição.
 
 A ordem da sidebar agora é **Paper Doll → Weapon Sets (ao pé do retrato) → resumo compacto Weapon Attack / Spellcasting → Character Details**. O retrato continua como fundo completo e os 20 slots preservam suas posições. Os dados originais de Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP e Hit Dice ficam em Character Details, **abaixo do Paper Doll**, usando os mesmos controles D&D5e (não são campos duplicados).
 
-O painel pode usar a rolagem nativa da ficha caso o monitor ou a janela não comportem a sidebar inteira; os slots inferiores não são ocultados para forçar a apresentação de todos os detalhes sem rolagem.
+A sidebar deslocada dispõe de **rolagem vertical própria** quando necessária, enquanto o centro da ficha mantém a rolagem original. O botão de Collapse Sidebar aciona a ação nativa por meio do controle visível na borda da coluna. Os slots inferiores não são escondidos para forçar toda a ficha numa tela pequena.
 
 As colunas contêm, na ordem:
 
