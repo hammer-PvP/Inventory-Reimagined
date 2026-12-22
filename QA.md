@@ -1,0 +1,32 @@
+# Matriz de QA — v0.1.2 Public QA
+
+**Alvo:** Foundry 14.371 / D&D5e 6.1.2. Testes automatizados com mocks não comprovam compatibilidade in-game.
+
+| ID | Ambiente | Passos | Aprovação |
+|---|---|---|---|
+| IR-01 | D&D5e apenas | Arrastar arma Grid → Main 1; outra arma sobre ela; desfazer pelo menu | Troca sem criar novos documentos |
+| IR-02 | D&D5e apenas | Equipar escudo Off 1; colocar Greatsword Two-Handed Main 1 | Escudo desequipado, AC sem bônus de escudo, Off mostra 2H |
+| IR-03 | D&D5e apenas | Preencher os dois sets, alternar Set 1↔2 | Apenas armas/escudo do set ativo equipados |
+| IR-04 | DAS Core + UI ativos | Com mesmo Actor selecionado na barra, arrastar e alternar sets em ambas interfaces | Estados de sets e AC sincronizados; sem flags DAS manipuladas diretamente pelo IR |
+| IR-05 | DAS + outro Actor na barra | Abrir ficha de terceiro Actor, tentar alterar seus sets | Operação recusa com aviso; não toca Actor incorreto |
+| IR-06 | D&D5e | Bag → Favorites | Atalho criado; item continua na bolsa |
+| IR-07 | D&D5e | Bag → Grid → outra Bag | Mesmo Item id, `system.container` correspondente |
+| IR-08 | D&D5e | Item de bolsa → Clothes; botão direito Desequipar | Equipado e depois removido; item persistido |
+| IR-09 | D&D5e | Drag Item Grid → célula 12; fechar/reabrir ficha | Item continua na célula 12 |
+| IR-10 | D&D5e | Ordenar Name, Weight, Rarity, Quantity, Value | Uma única ordem global da Grid, sem transferir entre bolsas |
+| IR-11 | D&D5e | Alternar Grid/Native List diversas vezes | Favorites compacto em ambos; Native List funcional; Bags sempre no rodapé |
+| IR-12 | D&D5e | Item que exige Attunement e limite 2/3 | Marcador dourado após confirmar; contador atualiza; limite respeitado |
+| IR-13 | D&D5e | Death Saves, Exhaustion, AC, TMP e Hit Dice | Controles e valores nativos continuam editáveis/roláveis |
+| IR-14 | D&D5e + Item Piles | Saque, venda, transferência para outro Actor, arrastar para fora | Interoperabilidade sem duplicação, perdas ou consumos extras |
+| IR-15 | Player Owner / Observer | Tentar escrever fora das permissões | Bloqueio seguro, não executar como GM |
+| IR-16 | DAS Core somente | Usar item normal e **Use without DAS** | Fluxos de DAS e nativo distintos conforme suporte da API |
+
+## Realizado nesta build
+
+- `node --check` de `scripts/main.mjs`.
+- Validação do manifesto e JSON de placeholders/tradução.
+- Chromium em DOM simulado: 20 slots, barra Favorites, conteúdo de bolsa, alternância Grid/List, original document updates, drop de bolsa para favorito/main, Two-Handed limpando escudo, posição manual na célula 12, Attunement por confirmação e chamadas do adapter público DAS.
+
+## Ainda necessário antes de declarar stable
+
+Executar IR-01 a IR-16 dentro de uma instância Foundry real. Registrar screenshots, logs, versões e diferenças quando algum outro módulo estiver ativo. Para problemas de item importado, testar o mesmo Item no Game System D&D5e nativo sem Inventory Reimagined antes de classificar defeito do módulo.

@@ -1,0 +1,31 @@
+{
+  "IR": {
+    "Enabled": "Habilitar skin de inventário (cliente)",
+    "EnabledHint": "Desative e reabra a ficha para usar a interface original. Não altera itens.",
+    "GridMode": "Grid",
+    "ListMode": "Lista nativa",
+    "MainInventory": "Inventário principal",
+    "Bags": "Bolsas e contêineres",
+    "Favorites": "Favoritos",
+    "VisualSlots": "Capacidade visual configurada",
+    "Preview": "v0.1.2 · Public QA",
+    "Search": "Buscar no inventário...",
+    "Sort": "Ordenar visualmente",
+    "SortManual": "Manual (arrastar)",
+    "SortName": "Nome",
+    "SortQuantity": "Quantidade",
+    "SortRarity": "Raridade",
+    "SortWeight": "Peso",
+    "SortValue": "Valor",
+    "OpenContainer": "Abrir contêiner nativo",
+    "OpenItem": "Abrir detalhes do item",
+    "BagContents": "Conteúdo",
+    "NoContents": "Contêiner vazio",
+    "Equipped": "Equipado",
+    "Unequipped": "Não equipado",
+    "SlotsSettings": "Capacidade visual do inventário principal (GM)",
+    "SlotsHint": "Padrão de 1.000 células visuais. Não limita transações nem transfere itens; posições manuais são armazenadas em flags.",
+    "ReadOnlySlots": "Arraste para equipar, remover ou trocar; respeita permissões nativas.",
+    "Compatible": "Ações e transações continuam nativas"
+  }
+}

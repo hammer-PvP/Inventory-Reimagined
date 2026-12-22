@@ -1,0 +1,111 @@
+{
+  "project": "Inventory Reimagined",
+  "version": "0.1.0-curation",
+  "baseAssetSource": "Foundry VTT Core icons",
+  "placeholderStyle": {
+    "grayscale": "100%",
+    "opacity": 0.45,
+    "brightness": 0.8
+  },
+  "variants": "A/B only where specified; choose stably per Actor+slot (deterministic), no configuration or image modifications",
+  "weaponSets": {
+    "set1": [
+      "mainhand",
+      "offhand"
+    ],
+    "set2": [
+      "mainhand",
+      "offhand"
+    ],
+    "sharePlaceholderPaths": true
+  },
+  "slotRules": "Visual permissive slots; no additional native item type restrictions.",
+  "sourceEvidence": "Public icon index github.com/mordachai/fvtt-icons/ImageDatabase_clean.json. Verify against actual Core install at runtime.",
+  "notes": [
+    "Back A normalized from user text \"mantle cape-layered-green\" to \"cape-layered-green\".",
+    "Shirt is a new distinct visual slot; does not replace Chest."
+  ],
+  "slots": {
+    "head": {
+      "label": "Head",
+      "a": "icons/equipment/head/helm-barbute-rounded-gold.webp",
+      "b": "icons/equipment/head/helm-barbute-reinforced.webp"
+    },
+    "neck": {
+      "label": "Neck",
+      "a": "icons/equipment/neck/pendant-faceted-silver-green.webp"
+    },
+    "shoulders": {
+      "label": "Shoulders",
+      "a": "icons/equipment/shoulder/pauldron-fluted-steel.webp",
+      "b": "icons/equipment/shoulder/pauldron-decorative-bird-blue.webp"
+    },
+    "back": {
+      "label": "Back / Cloak",
+      "a": "icons/equipment/back/cape-layered-green.webp",
+      "b": "icons/equipment/back/cloak-collared-pink.webp"
+    },
+    "chest": {
+      "label": "Chest",
+      "a": "icons/equipment/chest/breastplate-cuirass-steel-grey.webp",
+      "b": "icons/equipment/chest/breastplate-sculpted-blue.webp"
+    },
+    "wrists": {
+      "label": "Wrists",
+      "a": "icons/equipment/wrist/bracer-armored-steel-worn.webp",
+      "b": "icons/equipment/wrist/bracer-simple-leather-red.webp"
+    },
+    "ring1": {
+      "label": "Ring 1",
+      "a": "icons/equipment/finger/ring-band-copper.webp"
+    },
+    "hands": {
+      "label": "Hands / Gloves",
+      "a": "icons/equipment/hand/gauntlet-studded-steel-grey.webp",
+      "b": "icons/equipment/hand/gauntlet-iron-riveted-brown.webp"
+    },
+    "waist": {
+      "label": "Waist / Belt",
+      "a": "icons/equipment/waist/belt-armored-buckle-steel.webp",
+      "b": "icons/equipment/waist/belt-buckle-round-red.webp"
+    },
+    "legs": {
+      "label": "Legs",
+      "a": "icons/equipment/leg/tech-legs-steel.webp",
+      "b": "icons/equipment/leg/cuisses-reticulated-black.webp"
+    },
+    "feet": {
+      "label": "Feet / Boots",
+      "a": "icons/equipment/feet/boots-armored-banded-steel.webp",
+      "b": "icons/equipment/feet/boots-leather-white.webp"
+    },
+    "ring2": {
+      "label": "Ring 2",
+      "a": "icons/equipment/finger/ring-band-engraved-lines-bronze.webp"
+    },
+    "trinket1": {
+      "label": "Trinket 1",
+      "a": "icons/tools/smithing/crucible-steel.webp",
+      "b": "icons/tools/fasteners/washer-hex-copper-brown.webp"
+    },
+    "trinket2": {
+      "label": "Trinket 2",
+      "a": "icons/tools/fasteners/nuts-steel.webp",
+      "b": "icons/tools/instruments/bell-brass.webp"
+    },
+    "mainhand": {
+      "label": "Main Hand (Set 1/2)",
+      "a": "icons/weapons/swords/greatsword-crossguard-barbed.webp",
+      "b": "icons/equipment/shield/heater-steel-boss-red.webp"
+    },
+    "offhand": {
+      "label": "Off Hand (Set 1/2)",
+      "a": "icons/weapons/swords/greatsword-guard-gold-worn.webp",
+      "b": "icons/equipment/shield/buckler-wooden-boss-brown.webp"
+    },
+    "shirt": {
+      "label": "Roupas / Tabardos / Disguises",
+      "a": "icons/equipment/chest/shirt-collared-yellow.webp"
+    }
+  }
+}

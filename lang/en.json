@@ -1,0 +1,31 @@
+{
+  "IR": {
+    "Enabled": "Enable inventory skin (client)",
+    "EnabledHint": "Disable and reopen the sheet to restore the native interface. Does not alter items.",
+    "GridMode": "Grid",
+    "ListMode": "Native list",
+    "MainInventory": "Main inventory",
+    "Bags": "Bags & containers",
+    "Favorites": "Favorites",
+    "VisualSlots": "Configured visual capacity",
+    "Preview": "v0.1.2 · Public QA",
+    "Search": "Search inventory...",
+    "Sort": "Visual sort",
+    "SortManual": "Manual (drag to place)",
+    "SortName": "Name",
+    "SortQuantity": "Quantity",
+    "SortRarity": "Rarity",
+    "SortWeight": "Weight",
+    "SortValue": "Value",
+    "OpenContainer": "Open native container",
+    "OpenItem": "Open item details",
+    "BagContents": "Contents",
+    "NoContents": "Empty container",
+    "Equipped": "Equipped",
+    "Unequipped": "Unequipped",
+    "SlotsSettings": "Main inventory visual capacity (GM)",
+    "SlotsHint": "Default 1000 visual cells. Does not block transfers or modify item quantities; manual positions use Actor flags.",
+    "ReadOnlySlots": "Drag to equip, remove, or swap; respects native permissions.",
+    "Compatible": "Actions and transactions remain native"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "inventory-reimagined",
+  "title": "Inventory Reimagined",
+  "description": "Alternative native D&D5e character inventory Grid / Native List, optional DAS weapon sets, native containers and attunement (Public QA).",
+  "version": "0.1.2",
+  "authors": [
+    {
+      "name": "Hammer-PvP"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14.371",
+    "verified": "14.371"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.1.2",
+          "maximum": "6.1.2",
+          "verified": "6.1.2"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/inventory-reimagined.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "readme": "README.md",
+  "url": "https://github.com/hammer-PvP/Inventory-Reimagined",
+  "manifest": "https://raw.githubusercontent.com/hammer-PvP/Inventory-Reimagined/main/module.json",
+  "download": "https://github.com/hammer-PvP/Inventory-Reimagined/releases/latest/download/inventory-reimagined.zip"
+}

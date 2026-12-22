@@ -1,0 +1,957 @@
+/* Inventory Reimagined v0.1.1 — strictly scoped to D&D5e CharacterActorSheet */
+.dnd5e2.sheet.actor.character.ir-enhanced {
+  --dnd5e-sheet-sidebar-width: 288px;
+  --ir-gold: #ba9b61;
+  --ir-cell: 60px;
+  --ir-bg: rgba(16, 19, 25, 0.86);
+  --ir-stroke: rgba(181, 163, 133, 0.38);
+  min-width: 910px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .sheet-body .sidebar .card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: visible;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 7px 10px;
+  background: linear-gradient(180deg, rgba(15,19,26,.95), rgba(33,37,44,.88));
+  border-bottom: 1px solid var(--ir-gold);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals-caption {
+  text-align: center;
+  font: 600 10px var(--font-primary);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--ir-gold);
+  margin: 1px 0 5px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats {
+  padding: 0;
+  background: none;
+  width: 100%;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats .top {
+  min-height: 48px;
+  margin: 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats .lozenges {
+  display: flex;
+  justify-content: space-around;
+  align-items: start;
+  min-height: 62px;
+  gap: 3px;
+  margin: 3px 0 6px;
+  padding: 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats .lozenges .lozenge,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats .lozenges .lozenge:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats .meter-group {
+  padding: 0 4px;
+  margin: 4px 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray.open {
+  position: relative;
+  display: flex;
+  transform: none;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  padding: 0 4px;
+  transition: none;
+  flex-direction: column;
+  gap: 3px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray .death-saves {
+  width: 100%;
+  padding: 6px;
+  box-shadow: none;
+  border: 1px solid rgba(186,155,97,.4);
+  border-radius: 5px;
+  background: rgba(0,0,0,.3);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray .death-saves::after { display:none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray > .death-tab {
+  position: absolute;
+  inset: -2px 0 auto auto;
+  transform: translateY(-100%);
+  scale: .65;
+  transform-origin: right bottom;
+  opacity: .6;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll {
+  position: relative;
+  isolation: isolate;
+  background: #111723;
+  height: 432px;
+  min-height: 432px;
+  border-radius: 0 0 5px 5px;
+  overflow: hidden;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(7,10,14,.58), transparent 22%, transparent 78%, rgba(7,10,14,.58)),
+              linear-gradient(0deg, rgba(8,10,14,.85), transparent 27%, transparent 70%, rgba(8,10,14,.15));
+  z-index: 1;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll > .portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  transform: none;
+  overflow: hidden;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll > .portrait > img,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll > .portrait > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center top;
+  border: none;
+  border-radius: 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll > .portrait::after { display: none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll > .portrait > label.slide-toggle {
+  z-index: 4;
+  font-size: 10px;
+  padding: 2px;
+  inset: 0 0 auto;
+  background: rgba(6,9,12,.60);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-equipment-layout {
+  position: absolute;
+  inset: 24px 7px 75px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot-column {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: flex-start;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot {
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  background: rgba(8, 12, 19, .74);
+  border: 1px solid rgba(171,164,148,.46);
+  border-radius: 4px;
+  box-shadow: inset 0 0 9px rgba(0,0,0,.65), 0 1px 4px rgba(0,0,0,.55);
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* v0.1: no misleading writable equipment interactions */
+  overflow: hidden;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot .ir-placeholder {
+  width: 35px;
+  height: 35px;
+  object-fit: cover;
+  filter: grayscale(1) brightness(.8) contrast(.95);
+  opacity: .45;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-sets {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  inset: auto 8px 6px;
+  z-index: 3;
+  pointer-events: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-pair { text-align: center; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-pair small {
+  display:block;
+  font: 600 9px var(--font-primary);
+  letter-spacing: .1em;
+  color: #d1c5ae;
+  text-shadow: 0 1px 2px #000;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-row .ir-slot { width:45px; height:45px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-row .ir-placeholder { width:41px; height:41px; }
+/* Inventory tab — keep the D&D5e <dnd5e-inventory> custom element, its children and listeners. */
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host {
+  padding: 6px 7px 8px;
+  border-radius: 6px;
+  background: var(--ir-bg);
+  border: 1px solid var(--ir-stroke);
+  margin-bottom: 7px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites > h3 {
+  font: 600 12px var(--font-primary);
+  text-transform: uppercase;
+  color: #e7bd6d;
+  margin: 0 0 7px;
+  padding: 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(47px, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites > ul li {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20,25,35,.82);
+  border: 1px solid var(--ir-stroke);
+  border-radius: 4px;
+  padding: 1px;
+  overflow: hidden;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites > ul li.drop {
+  border-style: dashed;
+  opacity: .62;
+  font-size: 9px;
+  line-height: 1.1;
+  text-align: center;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites figure,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites figure img { width: 100%; height: 100%; margin: 0; object-fit: contain; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites li > .name-stacked,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites li > .info { display: none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host .favorites .deletion-control {
+  position: absolute; inset: 1px 1px auto auto;
+  z-index: 2; transform: scale(.8); transform-origin: top right;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 7px 7px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  background: rgba(22,26,33,.86);
+  border: 1px solid var(--ir-stroke);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-toolbar h3,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-title {
+  font: 600 12px var(--font-primary);
+  text-transform: uppercase;
+  color: #d4b77d;
+  margin: 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-toolbar-controls { display:flex; gap: 4px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-toolbar-controls > * {
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 1px solid rgba(174,158,133,.45);
+  background: #1d2531;
+  color: #f0e5d1;
+  font-size: 11px;
+  min-height: 25px;
+  padding: 2px 5px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-search { flex:1; min-width: 65px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-sort { width: 98px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-mode-toggle { width: 84px; cursor:pointer; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 5px;
+  align-items: start;
+  container-type: normal;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list > .items-section,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section > .collapsible-content,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section > .collapsible-content > .wrapper,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section > .item-list {
+  display: contents !important;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section > .items-header { display:none !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ir-rarity, #586474);
+  border-radius: 4px;
+  background: #1a2029;
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--ir-rarity, #586474) 24%, transparent), 0 0 1px rgba(0,0,0,.6);
+  overflow: hidden;
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item[hidden],
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item.ir-duplicate,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item.ir-search-hidden { display:none !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row { height: 100%; display: block; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row > :not(.item-name),
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-description { display: none !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row .item-name {
+  display:block;
+  position:relative;
+  padding:0 !important;
+  width: 100%; height:100%;
+  cursor:pointer;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row .item-name > .name,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row .item-name > .tags { display:none !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row .item-name > img,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row .item-name > .gold-icon,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section li.item .item-row .item-name > dnd5e-icon {
+  display: block;
+  position:absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border: none;
+  margin:0;
+  --icon-size: 100%;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .ir-indicator,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-item .ir-indicator {
+  position: absolute;
+  border-radius: 3px;
+  padding: 0 2px;
+  background: rgba(3,7,13,.84);
+  color:#f0ede8;
+  font: 700 10px/16px var(--font-primary);
+  text-shadow:0 1px 1px #000;
+  pointer-events:none;
+  z-index:4;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-quantity { bottom:1px; right:1px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-charges { bottom:1px; left:1px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-equipped { top:1px; left:1px; color:#95c6af !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-attuned { top:1px; right:1px; color:#dec07a !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .top { margin-bottom: 7px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .top .containers {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-capacity-note {
+  font-size: 10px;
+  padding: 7px 2px;
+  opacity: .7;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-toolbar .ir-search,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-toolbar .ir-sort { display:none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element .ir-indicator { display:none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element li.ir-search-hidden,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element li.ir-duplicate { display:revert; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-sections { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-title { margin:0 0 3px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-section {
+  border:1px solid var(--ir-stroke);
+  border-radius: 6px;
+  background: rgba(20,24,30,.8);
+  padding: 5px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-header {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+  padding:2px 2px 5px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-thumb { width:28px; height:28px; border-radius:4px; object-fit:cover; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-name {
+  flex:1;
+  min-width:0;
+  color:#e2d4bc;
+  font: 600 12px var(--font-primary);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-status,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-count {
+  font-size:10px;
+  opacity:.7;
+  white-space:nowrap;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-status.is-equipped { color:#87c59e; opacity:1; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-native-open,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-toggle {
+  width:23px; height:23px; padding:0;
+  color:#e5d4b6;
+  border-radius:4px;
+  background:rgba(102,96,77,.25);
+  cursor:pointer;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(47px,1fr));
+  gap:4px;
+  padding-top:5px;
+  border-top:1px solid rgba(180,160,121,.2);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-collapsed .ir-bag-grid { display:none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-item {
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  padding:0;
+  background:#1c2330;
+  border:1px solid var(--ir-rarity,#586474);
+  border-radius:4px;
+  box-shadow:inset 0 0 6px color-mix(in srgb,var(--ir-rarity,#586474) 24%,transparent);
+  overflow:hidden;
+  cursor:pointer;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-item img { width:100%; height:100%; object-fit:cover; display:block; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-empty-message { font-size:11px; opacity:.7; padding:12px; }
+@media (max-width:1100px) {
+  .dnd5e2.sheet.actor.character.ir-enhanced { --dnd5e-sheet-sidebar-width:260px; --ir-cell:51px; }
+  .dnd5e2.sheet.actor.character.ir-enhanced .ir-slot { width:36px; height:36px; }
+  .dnd5e2.sheet.actor.character.ir-enhanced .ir-slot .ir-placeholder { width:32px; height:32px; }
+}
+
+/* Flatten collapsible native sections without moving a single Item DOM node. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list .items-section .item-list { display:contents !important; }
+
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list > .ir-empty-slot {
+  aspect-ratio:1;
+  border-radius:4px;
+  border:1px solid rgba(85,96,115,.35);
+  background:rgba(11,16,25,.68);
+  box-shadow:inset 0 0 8px rgba(0,0,0,.25);
+  pointer-events:none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element .items-list > .ir-empty-slot { display:none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-capacity-note.ir-over-capacity { color:#f2b46e; opacity:1; }
+/* Diagnostic list mode deliberately exposes every original Favorite field/input. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-favorites-host .favorites > ul { display:block; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-favorites-host .favorites > ul li:not(.drop) {
+  display:flex;
+  width:auto;
+  aspect-ratio:auto;
+  justify-content:flex-start;
+  gap:8px;
+  padding:5px;
+  margin:3px 0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-favorites-host .favorites figure {
+  flex:none;
+  width:35px;
+  height:35px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-favorites-host .favorites li > .name-stacked {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  min-width:0;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-favorites-host .favorites li > .info {
+  display:flex;
+  flex:0 0 76px;
+  flex-direction:column;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .items-list > .items-section[hidden] { display:none !important; }
+/* Keep the native death-tray toggle meaningful: it reveals/hides the same native pips. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  min-height:28px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray:not(.open) .death-saves { display:none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .death-tray > .death-tab {
+  position:relative;
+  inset:auto;
+  transform:none;
+  scale:1;
+  opacity:1;
+  flex:0 0 32px;
+  height:24px;
+}
+
+/* === v0.1.1 QA patch: native controls remain in the DOM, just reorganized === */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals {
+  gap: 6px;
+  padding: 10px 8px 12px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals-caption {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: .13em;
+  padding: 0 0 4px;
+  margin: 0 0 3px;
+  opacity: 1;
+  z-index: 2;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals > .stats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: static;
+  gap: 9px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  transform: none;
+}
+/* Initiative / speed / proficiency above AC; fully readable labels. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .lozenges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  margin: 0;
+  padding: 0;
+  gap: 5px;
+  transform: none;
+  overflow: visible;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .lozenges .lozenge {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 60px;
+  min-height: 60px;
+  padding: 4px 2px;
+  margin: 0;
+  flex: initial;
+  position: relative;
+  border: 1px solid rgba(186,155,97,.42);
+  border-radius: 5px;
+  background: rgba(27,33,46,.88);
+  clip-path: none;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .lozenges .lozenge::before,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .lozenges .lozenge::after { display: none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .lozenges .lozenge .value {
+  width: 100%;
+  flex: 1;
+  min-height: 27px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 25px;
+  margin: 0;
+  padding: 0;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .lozenges .lozenge .label {
+  position: static;
+  width: 100%;
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font: 600 10px/14px var(--font-primary);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defenses {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+  min-height: 86px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  border: 1px solid rgba(186,155,97,.40);
+  border-radius: 5px;
+  background: rgba(25,30,40,.85);
+  padding: 5px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac::before {
+  content: "ARMOR CLASS";
+  display: block;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  font: 600 9px/12px var(--font-primary);
+  color: #d6c5a8;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top {
+  width: 100%;
+  height: 58px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  inset: auto;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top .ac-badge {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  min-width: 55px;
+  flex: 0 0 auto;
+  transform: scale(.75);
+  transform-origin: center;
+  margin: 0 -9px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top .pips {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transform: none;
+  max-width: 20px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-caption {
+  display: block;
+  color: #d6c5a8;
+  font: 600 9px/12px var(--font-primary);
+  text-align: center;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-tray,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-tray.open {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  position: static;
+  inset: auto;
+  width: 100%;
+  min-height: 50px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-tray .death-saves {
+  display: flex !important;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  padding: 2px;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  box-shadow: none;
+  border: 0;
+  background: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-saves .pips {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-saves .death-save {
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  font-size: 18px;
+  transform: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-tray .death-tab {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 18px;
+  align-self: center;
+  transform: none;
+  scale: 1;
+  opacity: .85;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .stats > .meter-group {
+  position: relative;
+  width: 100%;
+  padding: 0 3px;
+  margin: 1px 0;
+  transform: none;
+}
+/* Eight body slots per side plus the two weapon sets below the picture. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-paperdoll {
+  height: 485px;
+  min-height: 485px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-equipment-layout {
+  inset: 18px 8px 76px;
+  pointer-events: none;
+  z-index: 4;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot-column { gap: 5px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 5;
+  overflow: hidden;
+  user-select: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot img { pointer-events: none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot.ir-occupied {
+  border-color: var(--ir-equipped-rarity,#596f87);
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--ir-equipped-rarity,#596f87) 35%, transparent),0 0 4px rgba(0,0,0,.7);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot.ir-occupied > .ir-placeholder { display: none; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot .ir-item-image {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot .ir-slot-indicator {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  z-index: 7;
+  font: 700 11px/12px var(--font-primary);
+  color: #9cdbb1;
+  text-shadow: 0 0 3px #000,0 1px 2px #000;
+  pointer-events: none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot .ir-slot-attuned {
+  left: auto;
+  right: 1px;
+  color: #e6c06e;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot.ir-drop-target,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot:focus-visible {
+  outline: 2px solid #e5bb6f;
+  outline-offset: -2px;
+  background: rgba(87,62,24,.70);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-sets {
+  pointer-events: none;
+  z-index: 5;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-sets .ir-slot { pointer-events: auto; }
+/* Search + sort above Favorites, Favorites above Main Inventory. */
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-toolbar { margin-top: 8px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host { margin-top: 0; }
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-main-heading {
+  color: #e0c48d;
+  margin: 8px 0 6px;
+  font: 700 12px/1.3 var(--font-primary);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(186,155,97,.35);
+  padding-bottom: 4px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-grid-mode .inventory-element .middle { display: none; }
+
+/* v0.1.2 — separate native-list presentation from our global manual grid. */
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"].ir-grid-mode .inventory-element .items-list,
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"].ir-grid-mode .inventory-element .middle {
+  display: none !important;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"].ir-list-mode .ir-main-grid,
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"].ir-list-mode .ir-capacity-note { display:none !important; }
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-main-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill,minmax(52px,1fr));
+  align-content:start;
+  gap:5px;
+  padding:7px 3px 4px;
+  min-height:75px;
+  border-radius:5px;
+  background: rgba(11,15,22,.35);
+  border:1px solid rgba(186,155,97,.16);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-item {
+  width:100%;aspect-ratio:1;min-width:0;min-height:0;
+  position:relative;box-sizing:border-box;overflow:hidden;
+  background: #151b27;
+  border: 1px solid var(--ir-rarity,#586474);
+  border-radius:4px;
+  box-shadow: inset 0 0 11px color-mix(in srgb,var(--ir-rarity,#586474) 30%, transparent),
+              0 0 4px color-mix(in srgb,var(--ir-rarity,#586474) 18%, transparent);
+  cursor:grab;user-select:none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card:active { cursor:grabbing; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card:hover,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card:focus-visible {
+  border-color: var(--ir-rarity,#ba9b61);
+  outline:1px solid #bbaa77;
+  outline-offset:-1px;
+  filter: brightness(1.14);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-card-image {
+  width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card .ir-indicator {
+  position:absolute; z-index:4;pointer-events:none; font:700 10px/14px var(--font-primary);
+  text-shadow:0 1px 2px #000; background:rgba(4,7,12,.8);color:#f2eee5;
+  padding:0 2px;border-radius:3px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card .ir-quantity { right:1px;bottom:1px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card .ir-charges { left:1px;bottom:1px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card .ir-equipped { left:1px;top:1px;color:#50d69c; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-item-card .ir-attuned { right:1px;top:1px;color:#edc765; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-empty-slot {
+  min-width:0;aspect-ratio:1;border-radius:4px;
+  background:rgba(15,19,27,.38);border:1px dashed rgba(120,133,152,.18);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-main-grid.ir-drop-target,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-grid.ir-drop-target {
+  outline:2px dashed rgba(225,184,98,.8);outline-offset:-2px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-grid .ir-item-card { margin:0;padding:0; }
+/* Favorites must remain a compact shortcut BAR in BOTH modes. */
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host .favorites > ul {
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(44px,1fr)) !important;
+  gap:5px !important;margin:0 !important;padding:0 !important;
+  align-items:start !important;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host .favorites > ul li,
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host .favorites > ul li.drop {
+  display:block !important;
+  width:100% !important;
+  aspect-ratio:1 !important;
+  height:auto !important;
+  min-height:0 !important;
+  padding:1px !important;
+  margin:0 !important;
+  overflow:hidden !important;
+  position:relative;
+  font-size:9px !important;
+  line-height:1.1 !important;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host .favorites figure {
+  width:100% !important;height:100% !important;flex:none !important;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host .favorites li > .name-stacked,
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-favorites-host .favorites li > .info {
+  display:none !important;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-favorites-host { min-height:60px; }
+.dnd5e2.sheet.actor.character.ir-enhanced .tab[data-tab="inventory"] .ir-attunement-counter {
+  display:flex; align-items:center; justify-content:flex-end;
+  font:700 11px var(--font-primary);color:#dfbe6d;
+  padding:2px 8px 0;letter-spacing:.04em;
+}
+/* Character panel finish: shield/AC visible, exhaustion 1..6 as a horizontal strip. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .ir-defenses {
+  grid-template-columns: 1.15fr 1fr;
+  align-items:stretch;
+  min-height:92px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top {
+  height:auto;min-height:72px;
+  display:grid;grid-template-areas:"ac ac" "ex-left ex-right";
+  grid-template-columns:1fr 1fr;justify-items:center;align-items:center;
+  gap:2px;padding:2px;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top .ac-badge {
+  grid-area:ac; margin:-7px 0; width:60px;height:60px;transform:scale(.83);
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top .pips {
+  position:static;display:flex;flex-flow:row nowrap;justify-content:center;
+  gap:1px;max-width:none;margin:0;transform:none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top .pips:first-of-type {grid-area:ex-left;}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac .top .pips:last-of-type {grid-area:ex-right;}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-saves .pips:first-child .pip.active,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-saves .pips:first-child .pip.checked {color:#5bd4a1;}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-saves .pips:last-child .pip.active,
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-death .death-saves .pips:last-child .pip.checked {color:#ed7676;}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot.ir-inactive-weapon { opacity:.72; }
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-slot.ir-two-handed-reserved:not(.ir-occupied)::after {
+  content:"2H";position:absolute;inset:0;
+  display:grid;place-items:center;background:rgba(7,10,17,.68);
+  color:#e7d7b5;font:bold 16px/1 var(--font-primary);pointer-events:none;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-sets .ir-switch-set {
+  display:block;width:100%;margin:0;padding:2px 0;
+  background:rgba(10,14,21,.72);color:#c3c2bd;
+  border:1px solid rgba(172,152,104,.3);border-radius:3px;
+  font:bold 9px/12px var(--font-primary);cursor:pointer;pointer-events:auto;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-sets .ir-active-set .ir-switch-set {
+  color:#f3dc91;background:rgba(69,52,19,.85);border-color:#d1a555;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-readout {
+  display:flex;align-items:center;gap:7px;min-height:27px;
+  background:rgba(10,14,22,.93);border-top:1px solid rgba(186,155,97,.35);
+  padding:3px 6px;color:#d9cab4;font:11px var(--font-primary);
+  overflow:hidden;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-readout strong {color:#f0cf84;white-space:nowrap;}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-readout span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-weapon-readout .ir-stats-use {
+  margin-left:auto; padding:1px 4px;border:1px solid rgba(200,177,119,.4);
+  color:#e6d49f;background:#191f2b;cursor:pointer;
+}
+.ir-context-menu {
+  position:fixed; z-index:100000; width:215px;display:flex;flex-direction:column;
+  border:1px solid #a58a5b;border-radius:6px;padding:5px;
+  background:#171d28;box-shadow:0 8px 26px rgba(0,0,0,.68);
+}
+.ir-context-menu button {
+  padding:7px 9px;margin:1px;display:block;text-align:left;
+  background:none;color:#ebdfc6;border:0;border-radius:3px;
+  font:12px var(--font-primary);cursor:pointer;
+}
+.ir-context-menu button:hover {background:rgba(199,167,98,.22);}
