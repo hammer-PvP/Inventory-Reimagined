@@ -1,6 +1,6 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.1.4 — Public QA (testes abertos)**  
+**Versão 0.1.5 — Public QA (testes abertos)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
@@ -22,7 +22,7 @@ O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A 
 
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.4**.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.1.5**.
 2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
@@ -34,9 +34,25 @@ Depois da primeira publicação do release, o manifesto para instalação por UR
 
 **Compatibilidade opcional:** DAS Core e DAS Combat UI. Não é necessário instalar nenhum deles para usar Inventory Reimagined.
 
+## Verificação inicial para o GM
+
+Na **primeira ativação do módulo em cada mundo**, somente o GM recebe uma janela de verificação de equipamentos preexistentes. Revise armas, escudos, Weapon Sets e estados Equipped/Attuned, especialmente em mundos onde DAS e outras extensões já estavam em uso. Ao clicar **Entendi**, a confirmação é gravada nas configurações do mundo e **a janela não volta a aparecer**. Fechar a janela sem confirmar permite que o lembrete apareça em outra sessão.
+
+**O aviso não executa migração, não desequipa, não encerra sintonia e não cria/exclui Items.** A equipe de QA deve investigar qualquer escudo duplicado anterior sem excluir automaticamente documentos legítimos.
+
+## Proteção de drops de equipamentos
+
+Um drop sobre os slots do nosso Paper Doll é interceptado na captura de eventos da ficha, para que o mesmo Item incorporado ao Actor não seja tratado também como uma importação pelo fluxo nativo de arraste. Operações simultâneas idênticas são desconsideradas enquanto estiverem pendentes, e um diagnóstico é emitido ao console se surgir um novo ID de Item durante a operação. Nenhum Item é automaticamente removido por esse diagnóstico.
+
+Essas medidas reduzem o risco de duplicação, mas **a causa histórica não foi reproduzida/isolada em Foundry real**. Faça backup do mundo e teste em uma cópia com as combinações de módulos utilizadas pela campanha.
+
 ## Character Panel
 
-O retrato original ocupa o fundo. Os dados nativos continuam acessíveis: Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP e Hit Dice. O nome, classe e nível ficam no header original.
+O cabeçalho original mantém o **nome do personagem, a classe e o nível**, sem duplicá-los na sidebar. A altura é responsiva para reduzir a faixa vazia: nomes extensos ou descrições multiclasses podem ocupar mais espaço sem cobrir o retrato. No modo editável, o nome permanece um campo nativo de texto e pode truncar visualmente em janelas estreitas, sem perder o valor salvo.
+
+A ordem da sidebar agora é **Paper Doll → Weapon Sets (ao pé do retrato) → resumo compacto Weapon Attack / Spellcasting → Character Details**. O retrato continua como fundo completo e os 20 slots preservam suas posições. Os dados originais de Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP e Hit Dice ficam em Character Details, **abaixo do Paper Doll**, usando os mesmos controles D&D5e (não são campos duplicados).
+
+O painel pode usar a rolagem nativa da ficha caso o monitor ou a janela não comportem a sidebar inteira; os slots inferiores não são ocultados para forçar a apresentação de todos os detalhes sem rolagem.
 
 As colunas contêm, na ordem:
 
@@ -66,7 +82,8 @@ Abaixo do retrato: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Os p
 - Clique em **SET 1** ou **SET 2** abaixo das armas para selecionar qual conjunto está ativo.
 - Só o conjunto ativo é mecanicamente equipado. Escudos deixados no conjunto inativo devem ser desequipados, evitando bônus indevidos de AC.
 - Armas com propriedade `Two-Handed` obrigatória reservam a mão secundária. Armas `Versatile` podem coexistir com escudo. A escolha de modo/Activity da rolagem é responsabilidade do D&D5e ou DAS, conforme o ambiente; o módulo não edita os danos originais.
-- A faixa compacta abaixo das armas utiliza os rótulos derivados de Attack e Damage fornecidos pelas Activities quando esses dados estão disponíveis. Caso contrário, o jogador pode abrir/executar a Activity nativa.
+- **Weapon Attack (metade esquerda):** mostra exclusivamente o bônus **Hit** e a fórmula de **Damage** da primeira Activity de ataque da arma do conjunto ativo, quando disponíveis. O nome completo fica no tooltip; clique no resumo para utilizar o fluxo nativo do item. Ao alternar Set 1/Set 2, o resumo se atualiza.
+- **Spellcasting (metade direita):** mostra **Spell Attack** e **Save DC** derivados das classes conjuradoras do Actor e, quando aplicável, dos atributos de magia nativos. Em multiclasse, o maior Attack e o maior DC podem ter origens distintas; o tooltip indica a origem. Sem fonte de conjuração, exibe traços em vez de inventar valores. Bônus situacionais de Activities individuais podem diferir do resumo.
 
 **Com DAS Combat UI 0.45.0 ativo:** o Inventory Reimagined lê os Weapon Sets do DAS. Quando sua barra está exibindo o mesmo Actor, usa `bar.setWeaponSlot` e `bar.selectWeaponSet`. **Se não houver token na Scene, não houver token selecionado ou a barra estiver em outro Actor**, o Inventory Reimagined utiliza um adaptador que importa, em tempo de execução, funções exportadas do próprio DAS e aplica a operação **ao Actor da ficha**. A identidade do Actor vem da ficha, nunca da seleção da Scene. O arraste originado na UI do DAS é reconhecido quando contém o payload esperado. O DAS não é copiado nem modificado.
 

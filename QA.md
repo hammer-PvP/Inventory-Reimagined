@@ -1,4 +1,4 @@
-# Matriz de QA — v0.1.4 Public QA
+# Matriz de QA — v0.1.5 Public QA
 
 **Alvo:** Foundry 14.371 / D&D5e 6.1.2. Testes automatizados com mocks não comprovam compatibilidade in-game.
 
@@ -48,3 +48,21 @@ Executados: `node --check` de `scripts/main.mjs` e `scripts/das-actor-bridge.mjs
 ## Histórico de QA da v0.1.3
 
 Executados: `node --check` em ambos os scripts, `test-rules.mjs` (cálculo, margem, ciclos, drag DAS), e Chromium simulando movimentação entre bolsa/Inventory/Native List, Favorite, 2H/escudo, API DAS no mesmo Actor e recusa segura para Actor diferente. **Não houve execução dentro do Foundry real nesta etapa**.
+
+## Casos específicos da v0.1.5 (obrigatórios no Foundry real)
+
+| Caso | Procedimento | Aceitação |
+|---|---|---|
+| IR-25 | Ativar pela primeira vez como GM em um mundo; fechar e reabrir, e depois confirmar | Exibir apenas ao GM; confirmar mostra uma vez por mundo; nenhuma alteração em Equipped/Attuned. |
+| IR-26 | Abrir personagem com nome longo / multiclasse no Foundry instalado em 1080p | Cabeçalho cresce apenas quando necessário; Paper Doll começa logo após classe; nenhum slot sobreposto/oculto. |
+| IR-27 | Alternar Set 1/Set 2 com armas de ataques diferentes | Metade Weapon exibe só Hit/Damage do set ativo; sem nome cortado; clique dispara uso nativo. |
+| IR-28 | Paladino multiclasse, conjurador único e personagem sem magia | Spell Attack/Save DC refletem fontes nativas (maiores valores quando múltiplas); ausentes mostram traços. |
+| IR-29 | Equipar escudo pré-existente, substituir por Two-Handed, alternar DAS ↔ Inventory Reimagined, com/sem token | IDs e quantidade de Items permanecem iguais; nenhum escudo físico duplicado; CA correta. |
+| IR-30 | Deixar o sistema e o DAS ativos; soltar Item diretamente em slot do Paper Doll | Somente um controlador processa a ação; não há `createItem` adicional por drop. |
+| IR-31 | Redimensionar janela e alternar abas/sheet render enquanto edita HP/Death Saves | Componentes nativos funcionam e permanecem presentes, sem blocos duplicados. |
+
+### Verificações automáticas da v0.1.5
+
+- `node --check` dos ES modules.
+- Chromium com HTML/Actor/Item simulados: montagem de 20 slots, ordem `Paper Doll → Combat → Character Details`, painel compacto de 47px, cabeçalho reduzido, aviso GM uma vez por mundo, re-render idempotente, drop no slot consumido antes do handler nativo e IDs de Item inalterados.
+- **Ainda necessário:** repetir IR-25 a IR-31 em uma instância Foundry V14.371 com D&D5e 6.1.2 e módulos DAS/Item Piles reais. Testes simulados não provam ausência de duplicação em todas as combinações.

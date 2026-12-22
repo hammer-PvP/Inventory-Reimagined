@@ -1,5 +1,5 @@
 /**
- * Inventory Reimagined — v0.1.4 Public QA.
+ * Inventory Reimagined — v0.1.5 Public QA.
  * D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
@@ -10,6 +10,8 @@ const log = (...args) => console.info(`[${MODULE_ID}]`, ...args);
 const states = new WeakMap();
 const activeApps = new Set();
 const refreshScheduled = new WeakSet();
+const guardedSheetRoots = new WeakSet();
+const pendingEquipmentDrops = new Set();
 let curations = null;
 const SLOT_COLUMNS = {
   // Character-panel layout approved in QA: 8 slots per column, 4 weapons along the bottom.
@@ -48,12 +50,17 @@ Hooks.once("init", () => {
     name: "IR.EmptyMargin", hint: "IR.EmptyMarginHint", scope: "world", config: true,
     type: Number, default: 10, range: { min: 5, max: 30, step: 1 }
   });
+  // World-scoped acknowledgment: advisory only, never migrates or unequips an Actor.
+  game.settings.register(MODULE_ID, "initialEquipmentReviewAcknowledged", {
+    name: "Initial Equipment Review Acknowledged", scope: "world", config: false,
+    type: Boolean, default: false
+  });
 });
 
 Hooks.once("ready", async () => {
   if (game.system.id !== "dnd5e") return;
   if (game.system.version !== "6.1.2") {
-    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.1.4 targets 6.1.2.`);
+    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.1.5 targets 6.1.2.`);
     return; // fail closed on a system version not inspected
   }
   try {
@@ -76,7 +83,36 @@ Hooks.once("ready", async () => {
     console.error(`[${MODULE_ID}] Could not load curated slot images`, error);
     curations = { slots: {} };
   }
+  // The safety notice must not depend on successfully loading placeholder assets.
+  if (game.user?.isGM) void showFirstGMEquipmentReview();
 });
+
+// One-time GM notice. Never change existing Equipped/Attuned flags on activation.
+async function showFirstGMEquipmentReview() {
+  if (game.settings.get(MODULE_ID, "initialEquipmentReviewAcknowledged")) return;
+  const DialogV2 = foundry.applications?.api?.DialogV2;
+  if (!DialogV2?.prompt) return;
+  const pt = game.i18n.lang?.toLowerCase().startsWith("pt");
+  const text = pt ? {
+    title: "Inventory Reimagined — Verificação inicial",
+    body: "<p>Antes de começar a utilizar o módulo, revise os equipamentos dos personagens, especialmente armas, escudos, Weapon Sets e os estados Equipped e Attuned.</p><p>Personagens previamente equipados podem precisar de uma conferência inicial ao coexistir com o D&D5e e outros módulos como o DAS.</p><p><strong>Nenhum equipamento ou sintonia será modificado automaticamente.</strong></p>",
+    ok: "Entendi"
+  } : {
+    title: "Inventory Reimagined — Initial Equipment Review",
+    body: "<p>Before using this module, review the characters’ existing equipment, especially weapons, shields, Weapon Sets, and Equipped/Attuned states.</p><p>Previously equipped characters may need an initial check when using D&D5e or other equipment modules such as DAS.</p><p><strong>No equipment or attunement will be changed automatically.</strong></p>",
+    ok: "Understood"
+  };
+  try {
+    const acknowledged = await DialogV2.prompt({
+      window: { title: text.title }, content: text.body,
+      ok: { label: text.ok, callback: () => true }, rejectClose: false
+    });
+    if (acknowledged === true && game.user?.isGM)
+      await game.settings.set(MODULE_ID, "initialEquipmentReviewAcknowledged", true);
+  } catch (error) {
+    console.warn(`[${MODULE_ID}] Initial review reminder could not be displayed`, error);
+  }
+}
 
 // A single generic V2 hook avoids replacing the D&D5e sheet class or its PARTS.
 Hooks.on("renderApplicationV2", app => {
@@ -110,6 +146,36 @@ function mount(app) {
     states.set(app, state);
   }
   root.classList.add("ir-enhanced");
+  // Capture at the sheet root, before the native ApplicationV2 Item drop handler.
+  // Equipment drops are movements of existing embedded Items, never document imports.
+  if (!guardedSheetRoots.has(root)) {
+    guardedSheetRoots.add(root);
+    root.addEventListener("drop", event => {
+      const slot = event.target?.closest?.(".ir-paperdoll .ir-slot");
+      if (!slot || !root.contains(slot)) return;
+      blockDrop(event); // even an invalid source cannot be interpreted as an Item copy
+      slot.classList.remove("ir-drop-target");
+      const data = parseDrop(event, app.actor);
+      if (!data || !canEditSlot(app, root, data.item)) return;
+      const slotId = slot.dataset.slot;
+      if (data.extra.fromSlot === slotId) return;
+      if (data.fromDAS) {
+        const bar = dasFor(app.actor);
+        if (bar) bar.dropped = true;
+      }
+      const operationKey = `${app.actor.uuid}:${data.item.id}:${slotId}`;
+      if (pendingEquipmentDrops.has(operationKey)) return;
+      pendingEquipmentDrops.add(operationKey);
+      const originalIds = new Set(app.actor.items.map(i => i.id));
+      Promise.resolve(equipIntoSlot(app, root, slotId, data.item, data.extra.fromSlot))
+        .catch(error => console.warn(`[${MODULE_ID}] Equipment drop failed`, error))
+        .finally(() => {
+          pendingEquipmentDrops.delete(operationKey);
+          const newIds = app.actor.items.filter(i => !originalIds.has(i.id)).map(i => i.id);
+          if (newIds.length) console.warn(`[${MODULE_ID}] Equipment drop created unexpected Item documents; review Actor ${app.actor.uuid}`, newIds);
+        });
+    }, true);
+  }
   activeApps.add(app);
   mountSidebar(app, root, state);
   mountInventory(app, root, state);
@@ -573,30 +639,60 @@ function refreshPaperdoll(app, root) {
     pair.classList.toggle("ir-active-set", active);
     pair.querySelector(".ir-switch-set")?.setAttribute("aria-pressed", String(active));
   }
-  const readout = root.querySelector(".ir-weapon-readout");
+  const readout = root.querySelector(".ir-combat-weapon");
   if (readout) renderWeaponStats(app, readout, ws);
+  const spell = root.querySelector(".ir-combat-spell");
+  if (spell) renderSpellcastingStats(app, spell);
 }
 function renderWeaponStats(app, target, ws) {
   target.replaceChildren();
   const current = ws.sets[ws.active] ?? [];
-  const title = node("strong", "", `SET ${ws.active+1} · ATTACK`);
-  target.append(title);
   const item = current.find(i => i?.type === "weapon");
-  if (!item) { target.append(node("span", "", "—")); return; }
+  if (!item) {
+    target.disabled = true;
+    target.title = "No weapon in the active set";
+    target.append(node("span", "ir-combat-empty", "—"));
+    return;
+  }
   const activity = [...(item.system?.activities?.values?.() ?? [])].find(a => a.type === "attack");
-  // Native D&D5e activity labels (not a homebrew attack calculator).
-  const hit = activity?.labels?.toHit || activity?.labels?.modifier || null;
+  // Do not invent hit/damage: use the labels calculated by the native Activity.
+  const toHit = activity?.labels?.toHit ?? activity?.labels?.modifier ?? null;
   const damages = activity?.labels?.damages;
-  const damageLabel = Array.isArray(damages) ? damages.map(p =>
-    [p.formula, p.damageType].filter(Boolean).join(" ")).filter(Boolean).join(" + ") : "";
-  target.append(node("span", "", item.name));
-  if(hit) target.append(node("span", "ir-weapon-hit", `${hit} Hit`));
-  if(damageLabel) target.append(node("span", "ir-weapon-damage", damageLabel));
-  if(!hit && !damageLabel) target.append(node("span", "ir-weapon-preview", activity?.name || "See native Activity"));
-  const action = node("button", "ir-stats-use", "⚔");
-  action.type = "button"; action.title = "Use native attack Activity";
-  action.addEventListener("click", () => nativeUseSlotItem(app, rootOf(app), item));
-  target.append(action);
+  const damageText = Array.isArray(damages) ? damages.map(d => d.formula ?? "").filter(Boolean).join(" + ") : "";
+  const hit = typeof toHit === "string" || typeof toHit === "number" ? String(toHit).trim() : "";
+  target.disabled = !activity;
+  target.title = [item.name, hit && `${hit} Hit`, damageText && `${damageText} Damage`].filter(Boolean).join(" · ");
+  target.setAttribute("aria-label", target.title || item.name);
+  target.append(node("span", "ir-combat-hit", hit ? `${hit} Hit` : "—"));
+  target.append(node("span", "ir-combat-damage", damageText || "—"));
+}
+function spellcastingSummary(actor) {
+  const rawClasses = actor.spellcastingClasses;
+  const classes = rawClasses instanceof Map ? [...rawClasses.values()] : Object.values(rawClasses ?? {});
+  const hasSpells = !!actor.items?.some?.(item => item.type === "spell");
+  if (!classes.length && !hasSpells) return null;
+  const options = [];
+  for (const cls of classes) {
+    const value = cls?.spellcasting;
+    if (!value) continue;
+    options.push({ attack: Number(value.attack), dc: Number(value.save), label: cls.name ?? "Spellcasting" });
+  }
+  const fallback = actor.system?.attributes?.spell;
+  if (fallback) options.push({ attack: Number(fallback.attack), dc: Number(fallback.dc), label: "Character spellcasting" });
+  const attacks = options.filter(o => Number.isFinite(o.attack));
+  const saves = options.filter(o => Number.isFinite(o.dc));
+  const hit = attacks.sort((a,b) => b.attack-a.attack)[0];
+  const save = saves.sort((a,b) => b.dc-a.dc)[0];
+  return { attack: hit?.attack, dc: save?.dc, attackSource: hit?.label, saveSource: save?.label };
+}
+function renderSpellcastingStats(app, target) {
+  const data = spellcastingSummary(app.actor);
+  const attack = data?.attack;
+  const dc = data?.dc;
+  const attackText = Number.isFinite(attack) ? `${attack >= 0 ? "+" : ""}${attack} Spell Attack` : "— Spell Attack";
+  const dcText = Number.isFinite(dc) ? `Save DC ${dc}` : "Save DC —";
+  target.replaceChildren(node("span", "ir-combat-hit", attackText), node("span", "ir-combat-damage", dcText));
+  target.title = [data?.attackSource && `Attack: ${data.attackSource}`, data?.saveSource && `Save DC: ${data.saveSource}`].filter(Boolean).join(" · ") || "No native spellcasting statistics";
 }
 function mountSidebar(app, root, state) {
   const card = root.querySelector(".sheet-body .sidebar .card");
@@ -621,7 +717,7 @@ function mountSidebar(app, root, state) {
     defense.append(ac, saves);
     stats.replaceChildren(lozenges, defense, ...meters);
   } else stats.append(death);
-  vitals.append(stats); card.append(vitals);
+  vitals.append(stats);
   const paperdoll = node("div", "ir-paperdoll");
   paperdoll.setAttribute("aria-label", "Equipment panel"); paperdoll.append(portrait);
   const layout = node("div", "ir-equipment-layout");
@@ -642,7 +738,17 @@ function mountSidebar(app, root, state) {
     pair.append(row,choose);weapons.append(pair);
   }
   paperdoll.append(weapons); card.append(paperdoll);
-  card.append(node("div","ir-weapon-readout"));
+  const combat = node("div", "ir-combat-strip");
+  const weapon = node("button", "ir-combat-weapon");
+  weapon.type = "button";
+  weapon.addEventListener("click", () => {
+    const ws = weaponSetState(app.actor);
+    const item = ws.sets[ws.active]?.find(i => i?.type === "weapon");
+    if (item) nativeUseSlotItem(app, rootOf(app), item);
+  });
+  const spell = node("div", "ir-combat-spell");
+  combat.append(weapon, spell);
+  card.append(combat, vitals);
   refreshPaperdoll(app, root);
   state.sidebar = card;
 }

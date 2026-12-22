@@ -1,5 +1,14 @@
 # Changelog — Inventory Reimagined
 
+## v0.1.5 — Public QA — 2026-12-22
+
+- **Character Panel:** Paper Doll e os 20 slots no topo da sidebar, Weapon Sets na base do retrato, resumo de combate abaixo e Character Details (campos nativos) ao final, preservando a edição e as rolagens.
+- **Cabeçalho adaptável:** área superior nativa reduzida de forma responsiva e espaçamento nome → classe → Paper Doll, respeitando títulos extensos e multiclasses.
+- **Resumo de combate:** duas metades compactas: Hit/Damage da arma do conjunto ativo e maiores Spell Attack/Save DC derivados das fontes nativas disponíveis, com tooltips de origem; sem fórmulas inventadas.
+- **Aviso inicial para GM:** uma única confirmação por mundo recomendando revisar equipamentos e sintonias preexistentes; nenhuma atualização, exclusão ou limpeza automática dos Items.
+- **Proteção de integridade:** interceptação antecipada de drops destinados a slots de equipamento, bloqueio de operações de drop simultâneas idênticas e diagnóstico se um novo documento Item aparecer inesperadamente durante uma troca. Não elimina automaticamente documentos suspeitos.
+- **QA local:** sintaxe, DOM/Chromium simulados (20 slots, ordem, altura do resumo, aviso uma vez por mundo, re-render sem duplicação e drop sem propagação ao handler nativo) e verificação de pacotes. **Compatibilidade in-game e origem da duplicação histórica ainda exigem QA real.**
+
 ## v0.1.4 — Public QA — 2026-12-22
 
 - **DAS sem token:** novo adaptador opcional por Actor para Weapon Sets. Equipar, substituir ou alternar conjuntos pelo Inventory Reimagined não exige token selecionado ou personagem ativo na barra do DAS Combat UI 0.45.0.

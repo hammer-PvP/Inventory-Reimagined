@@ -1,24 +1,21 @@
-# Inventory Reimagined v0.1.4 — Public QA
+# Inventory Reimagined v0.1.5 — Public QA
 
-**Alvo:** Foundry 14.371 / D&D5e 6.1.2 / DAS Combat UI 0.45.0 (opcional). **Versão de testes, não homologada como stable.**
+**Alvo:** Foundry V14.371 · D&D5e 6.1.2 · DAS Core/Combat UI opcionais. Versão para testes, não stable homologada.
 
-## Correção principal
+## Destaques
 
-A ficha do Inventory Reimagined pode agora tentar equipar, substituir e alternar Set 1/2 com o DAS Combat UI ativo **sem precisar selecionar token, ter token na Scene ou apontar o HUD do DAS para o Actor da ficha**. Com o mesmo Actor na barra, usa a API pública; nos outros casos, utiliza um adaptador opcional por Actor que chama os algoritmos exportados do DAS 0.45.0 em tempo de execução.
+- Paper Doll sobe para imediatamente abaixo do cabeçalho nativo, com tolerância para nomes e multiclasses; Weapon Sets continuam na parte inferior do retrato.
+- Resumo compacto dividido: **Weapon Attack** (Hit e Damage da arma ativa) e **Spellcasting** (maiores Spell Attack e Save DC disponíveis no Actor); os **Character Details** nativos ficam abaixo.
+- Primeiro acesso do GM: aviso único por mundo para revisar itens anteriormente equipados, sem limpar equipamentos ou Attunement.
+- Captura de drop nos slots, supressão de drops idênticos simultâneos e diagnóstico de novos IDs inesperados durante equipamento, sem exclusões automáticas.
+- Main Inventory, Bags & Containers, Favorites, Grid/Native List e adaptador DAS da v0.1.4 foram preservados.
 
-- Não cria, clona ou redistribui documentos Item.
-- Mantém as regras de Two-Handed, Shield e bloqueio de organização do DAS.
-- Com DAS ausente, mantém o comportamento nativo independente da v0.1.3.
-- Preserva Main Inventory, Bags & Containers, Favorites, Attunement e os dois modos Grid/Native List existentes na v0.1.3.
+## Atenção antes de publicar como stable
 
-## Cuidados e QA
+A duplicação histórica de escudos foi relatada no QA, mas sua causa não foi reproduzida e demonstrada em Foundry real. O patch reduz possíveis fontes de processamento duplo, porém não constitui garantia contra o comportamento de módulos externos. Faça backup e teste especialmente com personagem pré-equipado + DAS.
 
-A integração alternativa depende de funções **internas exportadas** do DAS Combat UI **0.45.0**, e não de API pública estável. Se a versão do DAS mudar, revalidar antes de assumir compatibilidade. Testes automatizados passaram com código DAS real e documentos simulados; **não foi validado ainda em instância Foundry real**, nem em operações concorrentes multiusuário. Veja `QA.md`.
+O DAS Combat UI 0.45.0 é suportado via adaptador opcional que reutiliza exports internos; alterações em versões posteriores do DAS exigem revalidação.
 
-## Publicação
+## Arquivos para publicação
 
-1. Do arquivo externo `inventory-reimagined 0.1.4.zip`, obtenha o `module.json` para a raiz do repositório (branch `main`).
-2. Anexe o arquivo **`inventory-reimagined.zip`** contido no ZIP externo ao release com tag `v0.1.4`.
-3. O manifesto usa a URL de Latest: `https://github.com/hammer-PvP/Inventory-Reimagined/releases/latest/download/inventory-reimagined.zip`.
-
-**O ZIP interno contém os arquivos do módulo na raiz**; para instalação manual, extraia seu conteúdo dentro da pasta `Data/modules/inventory-reimagined/`.
+O ZIP externo `inventory-reimagined 0.1.5.zip` inclui apenas `inventory-reimagined.zip` (asset do release, fontes do módulo na raiz) e `module.json` (manifesto na branch `main`). Tag sugerida: `v0.1.5`, identificada como Public QA.
