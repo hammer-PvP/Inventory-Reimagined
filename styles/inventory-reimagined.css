@@ -1109,6 +1109,10 @@
 }
 .dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating.sidebar-collapsed .window-content > .ir-sidebar-portal {
   left: calc(var(--ir-sidebar-origin-left, 8px) - var(--dnd5e-sheet-sidebar-width));
+  /* The floating sidebar must vanish when its native counterpart collapses.
+     Keep the independent collapse toggle visible for reopening. */
+  visibility: hidden;
+  pointer-events: none;
 }
 .dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating.sidebar-collapsed .window-content > .ir-sidebar-collapse-toggle {
   left: var(--ir-sidebar-origin-left, 8px);
