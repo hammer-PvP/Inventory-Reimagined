@@ -1,13 +1,13 @@
 # Changelog — Inventory Reimagined
 
-## v0.2.0 — Public QA — 2026-12-22
+## v0.2.1 — Public QA — 2026-12-22
 
-- **Hotfix de isolamento da ficha:** remove as regras da v0.1.5 que alteravam altura, linhas e tipografia do `.sheet-header` global, causa da regressão em Ability Scores / Skills / Saving Throws na aba Details.
-- **Sidebar retrátil independente:** desloca apenas a coluna original do Character Panel para cima, usando o espaço vazio abaixo do nome e classe. Preserva seu conteúdo e seus listeners nativos; não altera a área central, a estrutura de tabs nem a rolagem do Main Content.
-- **Nome longo / multiclasse:** o deslocamento é medido a partir da borda inferior real do nome/classe, diminuindo automaticamente se os textos ocuparem mais linhas.
-- **Collapse Sidebar:** mantém o botão de colapso funcional e a grade nativa expandida/recolhida; o controle visível encaminha à ação original do D&D5e.
-- **Escopo mínimo:** não modifica os sistemas de equipamento, DAS, Item Piles, contêineres, favoritos, Attunement, capacidade, sorting ou a faixa Weapon/Spellcasting já aprovada.
-- **QA local:** verificação de sintaxe, testes de geometria comparando cabeçalho/Skills/Saves antes/depois, colapso/reabertura, rerender idempotente, restauração da sidebar e nome longo em Chromium simulado. **QA no Foundry real permanece obrigatório.**
+- **Base de recuperação:** reconstruída diretamente sobre a fonte v0.1.5 fornecida pelo projeto. Mantidas as rotinas originais de inventário, Weapon Sets, DAS, Bags, Favorites, Attunement, drag-and-drop e verificações de integridade, sem importar o portal flutuante da v0.2.0.
+- **Layout de três regiões:** cabeçalho **nativo fixo**; sidebar **nativa no DOM** com rolagem própria e fade superior; conteúdo das abas com rolagem independente. Não há janela adicional nem cópia de Item ou componente.
+- **Collapse Sidebar:** o botão original do D&D5e continua usando `toggleSidebar`; quando recolhida, a região central expande sobre a sidebar, que deixa de exibir conteúdo, scrollbar e receber cliques. Ao reabrir, a posição de rolagem lateral é preservada.
+- **Paper Doll:** permanece no topo da sidebar, subindo somente dentro do espaço livre entre o texto do cabeçalho e a área inferior. Weapon Sets, resumo compacto de Weapon/Spellcasting e Character Details mantidos abaixo.
+- **Área central:** removidas as alterações globais de altura, grid e tipografia do cabeçalho feitas na v0.1.5. Ability Scores, Skills e Saving Throws mantêm os componentes nativos; os Ability Scores acompanham visualmente a rolagem da área central para não ficarem flutuando sobre ela.
+- **Validação local:** sintaxe de módulos, teste DOM/Chromium de colapso e expansão, regiões com rolagem independente, preservação de layout em teste simulado e integridade dos ZIPs. **É necessário QA dentro do Foundry V14 real**, em particular na aba Details, após trocar entre abas e com nomes longos.
 
 ## v0.1.5 — Public QA — 2026-12-22
 

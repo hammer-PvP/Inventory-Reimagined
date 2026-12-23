@@ -1,11 +1,11 @@
 /**
- * Inventory Reimagined — v0.2.0 Public QA.
+ * Inventory Reimagined — v0.2.1 Public QA.
  * D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
 import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot } from "./inventory-rules.mjs";
 import { loadDASActorBridge, cachedDASActorBridge } from "./das-actor-bridge.mjs";
-import { mountSidebarOverlay, releaseSidebarOverlay } from "./sidebar-layout.mjs";
+import { mountSplitLayout, releaseSplitLayout } from "./split-layout.mjs";
 const MODULE_ID = "inventory-reimagined";
 const log = (...args) => console.info(`[${MODULE_ID}]`, ...args);
 const states = new WeakMap();
@@ -61,7 +61,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   if (game.system.id !== "dnd5e") return;
   if (game.system.version !== "6.1.2") {
-    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.1.5 targets 6.1.2.`);
+    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.2.1 targets 6.1.2.`);
     return; // fail closed on a system version not inspected
   }
   try {
@@ -179,7 +179,7 @@ function mount(app) {
   }
   activeApps.add(app);
   mountSidebar(app, root, state);
-  mountSidebarOverlay(root); // Sidebar alone rises into unused header space; native center is untouched.
+  mountSplitLayout(root);
   mountInventory(app, root, state);
 }
 
@@ -1246,4 +1246,4 @@ Hooks.on("updateItem",item=>refreshAffected(item.parent));
 Hooks.on("createItem",item=>refreshAffected(item.parent));
 Hooks.on("deleteItem",item=>refreshAffected(item.parent));
 Hooks.on("updateActor",actor=>refreshAffected(actor));
-Hooks.on("closeApplicationV2",app=>{ const root=rootOf(app); if(root)releaseSidebarOverlay(root); activeApps.delete(app); });
+Hooks.on("closeApplicationV2",app=>{ const root=rootOf(app); if(root)releaseSplitLayout(root); activeApps.delete(app); });

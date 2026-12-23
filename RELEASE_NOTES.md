@@ -1,9 +1,13 @@
-# Inventory Reimagined v0.2.0 — Public QA
+# Inventory Reimagined v0.2.1 — Public QA
 
-Hotfix cirúrgico sobre a v0.1.5: a aba **Details** voltou a respeitar o cabeçalho nativo do D&D5e 6.1.2. Ability Scores, Skills, Saving Throws e demais áreas centrais não são reposicionados pelo Inventory Reimagined.
+## Principal mudança
 
-Apenas a **sidebar retrátil esquerda** sobe para aproveitar o espaço livre sob nome e classe, com tolerância a textos longos e colapso nativo preservado. A ordem aprovada permanece **Paper Doll → Weapon Sets → Weapon/Spellcasting compactos → Character Details**.
+Reconstrução do layout da ficha a partir da base funcional v0.1.5 fornecida pelo projeto. A arquitetura de portal flutuante introduzida em v0.2.0 foi descartada. Cabeçalho nativo fixo, sidebar com scroll próprio e fade superior, e conteúdo central com scroll próprio, tudo dentro da mesma janela do Foundry.
 
-**Sem alterações funcionais:** Weapon Sets, DAS opcional, bolsas/Quivers, Favorites, Attunement, Grid/Native List, regras de carga e proteção de drops são os mesmos da v0.1.5.
+## Preserve-se o comportamento
 
-**Status:** Public QA. Sintaxe, DOM e geometria testados em Chromium simulado; ainda requer verificação dentro do Foundry V14.371 com D&D5e 6.1.2, inclusive módulos DAS e Item Piles.
+O Paper Doll, seus 20 slots, Weapon Sets, DAS opcional, Favorites, Grid/Native List, Bags, Attunement, regras de carga e avisos de segurança foram mantidos da v0.1.5. O botão nativo de Collapse alterna a largura da área central sem jogar a lateral para fora da janela. Sem cópia de Items ou migração de Actors.
+
+## QA obrigatório no Foundry real
+
+Abrir Details e conferir Ability Scores, Skills e Saves; testar Collapse, Expand e rolagens separadas, inclusive com uma bolsa extensa, alternando para Inventory e de volta a Details. Validar nomes compridos, redimensionamento da janela e equipamentos com DAS ativo/ausente. O teste Chromium realizado foi simulado e não homologa a build para produção.

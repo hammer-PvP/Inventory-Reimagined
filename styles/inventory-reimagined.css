@@ -1,4 +1,4 @@
-/* Inventory Reimagined v0.2.0 — D&D5e CharacterActorSheet Public QA */
+/* Inventory Reimagined v0.2.1 — D&D5e CharacterActorSheet Public QA */
 .dnd5e2.sheet.actor.character.ir-enhanced {
   --dnd5e-sheet-sidebar-width: 288px;
   --ir-gold: #ba9b61;
@@ -972,8 +972,8 @@
 /* -------------------------------------------------------------------------- */
 /* v0.1.5: compact, responsive Character Panel, without replacing native data. */
 /* -------------------------------------------------------------------------- */
-/* Native .sheet-header height/typography/grid are intentionally UNMODIFIED.
-   The Character Panel rises in an isolated overlay, see the scoped rules below. */
+/* The native header and all center tabs must remain exactly D&D5e 6.1.2.
+   We never override --dnd5e-sheet-header-height or header grid/typography. */
 .dnd5e2.sheet.actor.character.ir-enhanced .sheet-body .sidebar .card {
   gap: 0;
 }
@@ -1048,81 +1048,104 @@
 .dnd5e2.sheet.actor.character.ir-enhanced .sheet-body .sidebar {
   min-height: 0;
 }
+
 /* -------------------------------------------------------------------------- */
-/* v0.2.0: isolated floating sidebar; native header/main-content unchanged.   */
+/* v0.2.1: three-region sheet, built on the 0.1.5 functional baseline.         */
+/* Header (native) stays fixed; actual native sidebar and tab-body each scroll  */
+/* inside sheet-body > main-content. No floating portal or copied UI.           */
 /* -------------------------------------------------------------------------- */
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .window-content > .ir-sidebar-portal {
-  position: absolute;
-  box-sizing: border-box;
-  inset: calc(var(--ir-sidebar-origin-top, 170px) - var(--ir-sidebar-rise, 0px))
-         auto auto var(--ir-sidebar-origin-left, 8px);
-  width: var(--dnd5e-sheet-sidebar-width);
-  height: calc(var(--ir-sidebar-height, 600px) + var(--ir-sidebar-rise, 0px) - 8px);
-  flex: none;
-  background: transparent;
-  max-height: none;
-  overflow-x: hidden;
-  overflow-y: auto;
-  z-index: 4;
-  scrollbar-width: thin;
-  scrollbar-color: var(--dnd5e-color-scrollbar) transparent;
-  transition: left 450ms ease;
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-header {
+  z-index: 3; /* header stays in front of both scrolling regions */
 }
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .window-content > .ir-sidebar-portal > .sidebar {
-  margin: 0;
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body {
+  mask-image: none; /* allow ONLY the sidebar to rise into free header space */
+  overflow: visible;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content {
+  top: calc(-1 * var(--ir-sidebar-rise, 0px));
+  bottom: 0;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: var(--dnd5e-sheet-sidebar-width) minmax(0, 1fr);
+  overflow: visible;
   min-height: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  transition: grid-template-columns 450ms ease;
 }
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .sheet-body > .main-content > .ir-sidebar-spacer {
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .sidebar {
   grid-column: 1;
   grid-row: 1;
-  min-width: 0;
-  pointer-events: none;
-}
-/* The native collapse control is kept in the original card, including its
-   existing event listener.  The visible proxy is needed because the new
-   scrolling sidebar clips controls extending beyond its right edge. */
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .ir-sidebar-portal .sidebar-collapser {
-  visibility: hidden;
-}
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .window-content > .ir-sidebar-collapse-toggle {
   box-sizing: border-box;
+  width: var(--dnd5e-sheet-sidebar-width);
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  padding: 0 1px 2px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dnd5e-color-scrollbar) transparent;
+  /* Fade only our sidebar at its top, not the native details/abilities. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 13px, #000 100%);
+  transition: opacity 160ms ease;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .tab-body {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  margin-top: var(--ir-sidebar-rise, 0px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dnd5e-color-scrollbar) transparent;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 100%);
+}
+/* Move the *original* D&D5e collapse button to the two-pane seam. We keep
+   data-action="toggleSidebar" and let D&D5e manage the collapsed state. */
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .ir-split-collapse-toggle {
   position: absolute;
-  top: calc(var(--ir-sidebar-origin-top, 170px) - var(--ir-sidebar-rise, 0px) + 14px);
-  left: calc(var(--ir-sidebar-origin-left, 8px) + var(--dnd5e-sheet-sidebar-width));
-  width: 17px;
-  height: 31px;
-  padding: 0;
+  inset: 16px auto auto calc(var(--dnd5e-sheet-sidebar-width) + 8px);
+  z-index: 5;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
-  border: none;
+  width: 16px;
+  height: 32px;
+  padding: 0;
+  border: 0;
   border-radius: 0 4px 4px 0;
-  color: var(--dnd5e-color-gold);
   background: var(--dnd5e-background-alt-2);
+  color: var(--dnd5e-color-gold);
   box-shadow: 0 0 5px var(--color-shadow-dark);
   cursor: pointer;
-  z-index: 6;
-  transition: left 450ms ease;
+  transition: inset-inline-start 450ms ease, left 450ms ease;
 }
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating.sidebar-collapsed .window-content > .ir-sidebar-portal {
-  left: calc(var(--ir-sidebar-origin-left, 8px) - var(--dnd5e-sheet-sidebar-width));
-  /* The floating sidebar must vanish when its native counterpart collapses.
-     Keep the independent collapse toggle visible for reopening. */
-  visibility: hidden;
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .ir-split-collapse-toggle i {
+  color: var(--dnd5e-color-gold);
+  font-size: 12px;
   pointer-events: none;
 }
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating.sidebar-collapsed .window-content > .ir-sidebar-collapse-toggle {
-  left: var(--ir-sidebar-origin-left, 8px);
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout.sidebar-collapsed .sheet-body > .main-content {
+  grid-template-columns: 0 minmax(0, 1fr);
+  padding-left: 0;
 }
-.dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating.sidebar-collapsed .window-content > .ir-sidebar-collapse-toggle i {
-  transform: rotate(180deg);
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout.sidebar-collapsed .sheet-body > .main-content > .sidebar {
+  /* The sidebar stays put, not translated out of the Foundry window. */
+  margin-left: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout.sidebar-collapsed .sheet-body > .main-content > .ir-split-collapse-toggle {
+  left: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .window-content > .ir-sidebar-portal,
-  .dnd5e2.sheet.actor.character.ir-enhanced.ir-sidebar-floating .window-content > .ir-sidebar-collapse-toggle {
+  .dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content,
+  .dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .sidebar,
+  .dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .ir-split-collapse-toggle {
     transition: none;
   }
 }

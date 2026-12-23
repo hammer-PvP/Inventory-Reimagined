@@ -1,6 +1,6 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.2.0 — Public QA (testes abertos)**  
+**Versão 0.2.1 — Public QA (testes abertos)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
@@ -22,7 +22,7 @@ O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A 
 
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.0**.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.1**.
 2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
@@ -48,11 +48,17 @@ Essas medidas reduzem o risco de duplicação, mas **a causa histórica não foi
 
 ## Character Panel
 
-O cabeçalho original mantém o **nome do personagem, a classe e o nível**, sem duplicá-los na sidebar. O cabeçalho global usa **a geometria original do D&D5e 6.1.2**, sem redução da altura nem mudanças na grade dos atributos. A sidebar esquerda aproveita uma parte do espaço vazio abaixo do nome/classe, respeitando a posição real desses textos; com nomes longos, ela sobe menos ou mantém a posição original. O nome continua sendo o campo nativo de edição.
+O cabeçalho original mantém o **nome do personagem, a classe, nível, XP e os controles nativos**, sem duplicá-los na sidebar. O módulo não altera a altura, a geometria, o grid ou a tipografia desse cabeçalho. Apenas a sidebar aproveita o espaço livre sob o nome/classe, recuando automaticamente quando o texto ocupar mais espaço. O campo de nome editável continua nativo.
 
 A ordem da sidebar agora é **Paper Doll → Weapon Sets (ao pé do retrato) → resumo compacto Weapon Attack / Spellcasting → Character Details**. O retrato continua como fundo completo e os 20 slots preservam suas posições. Os dados originais de Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP e Hit Dice ficam em Character Details, **abaixo do Paper Doll**, usando os mesmos controles D&D5e (não são campos duplicados).
 
-A sidebar deslocada dispõe de **rolagem vertical própria** quando necessária, enquanto o centro da ficha mantém a rolagem original. O botão de Collapse Sidebar aciona a ação nativa por meio do controle visível na borda da coluna. Os slots inferiores não são escondidos para forçar toda a ficha numa tela pequena.
+### Três áreas e rolagem
+
+A janela tem **três regiões**: (1) cabeçalho nativo fixo, (2) sidebar Paper Doll/Combat/Character Details com scroll independente e fade no topo, e (3) conteúdo principal com scroll independente para Details, Inventory, Features e Spells. Os dois conteúdos rolam para baixo do cabeçalho sem pop-ups ou telas adicionais. O botão original **Collapse Sidebar** amplia a área principal sobre a lateral; a coluna lateral não sai para fora da janela. Ao expandir novamente, ela volta com a rolagem lateral preservada.
+
+No Details, **Ability Scores, Skills e Saving Throws permanecem componentes nativos**. A apresentação dos Ability Scores acompanha a rolagem central para evitar elementos parados sobre as perícias. As outras abas permanecem nativas (exceto Inventory, que tem nossa Grid e opção de Native List).
+
+Os slots inferiores não são removidos nem recortados; em janelas menores, role apenas a sidebar. Se o inventário estiver extenso, o jogador pode percorrer as Bags na área direita sem perder os slots de equipamento à esquerda.
 
 As colunas contêm, na ordem:
 
@@ -139,7 +145,7 @@ Use o botão direito no cartão do Main Inventory, no Item de uma Bag ou no slot
 
 ## Segurança e limites conhecidos
 
-- **Ainda sem QA real no Foundry 14.371.** Testes realizados contra fontes exatas e simulação em Chromium; resultados não substituem testes numa sessão.
+- **A nova arquitetura de rolagens ainda não passou por QA real no Foundry 14.371.** Testes realizados contra fontes exatas e simulação em Chromium; resultados não substituem testes numa sessão.
 - Não instala nem modifica DAS, Item Piles ou D&D5e. Não aciona GM sockets nem atualizações privilegiadas para equipar outros Actors.
 - Não implementa esquema de comércio próprio, migrador nem restrição operacional por número de slots. A referência de 1.000 não é limite; não há overflow forçado por contagem visual.
 - A seleção de modo `Versatile` durante um ataque continua delegada à Activity/DAS. Não se aplica um modificador próprio de dano.
