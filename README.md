@@ -1,6 +1,6 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.2.1 — Public QA (testes abertos)**  
+**Versão 0.2.2 — Release Candidate (RC para testes locais)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
@@ -22,7 +22,7 @@ O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A 
 
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.1**.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.2**.
 2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
@@ -56,7 +56,7 @@ A ordem da sidebar agora é **Paper Doll → Weapon Sets (ao pé do retrato) →
 
 A janela tem **três regiões**: (1) cabeçalho nativo fixo, (2) sidebar Paper Doll/Combat/Character Details com scroll independente e fade no topo, e (3) conteúdo principal com scroll independente para Details, Inventory, Features e Spells. Os dois conteúdos rolam para baixo do cabeçalho sem pop-ups ou telas adicionais. O botão original **Collapse Sidebar** amplia a área principal sobre a lateral; a coluna lateral não sai para fora da janela. Ao expandir novamente, ela volta com a rolagem lateral preservada.
 
-No Details, **Ability Scores, Skills e Saving Throws permanecem componentes nativos**. A apresentação dos Ability Scores acompanha a rolagem central para evitar elementos parados sobre as perícias. As outras abas permanecem nativas (exceto Inventory, que tem nossa Grid e opção de Native List).
+No Details, **Ability Scores, Skills e Saving Throws permanecem componentes nativos**. Os seis Ability Scores **ficam fixos no topo e com toda a superfície de clique nativa**, enquanto Skills e Saving Throws rolam por baixo deles. O Inventory Reimagined não desloca, recorta nem recria os Ability Scores. Os controles nativos do cabeçalho da janela (arrastar, fechar, editar, Toggle Controls e copiar UUID) permanecem acessíveis. As outras abas permanecem nativas (exceto Inventory, que tem nossa Grid e opção de Native List).
 
 Os slots inferiores não são removidos nem recortados; em janelas menores, role apenas a sidebar. Se o inventário estiver extenso, o jogador pode percorrer as Bags na área direita sem perder os slots de equipamento à esquerda.
 

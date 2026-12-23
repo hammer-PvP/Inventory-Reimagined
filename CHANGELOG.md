@@ -1,5 +1,13 @@
 # Changelog — Inventory Reimagined
 
+## v0.2.2 — Release Candidate (RC) — 2026-12-22
+
+- **Correção localizada dos Ability Scores:** removida a sincronização introduzida na v0.2.1 que aplicava `translateY` e `clip-path` ao painel nativo de STR/DEX/CON/INT/WIS/CHA. Os seis atributos permanecem fixos e com sua superfície completa de clique; o conteúdo da aba Details continua rolando por baixo.
+- **Controle de camadas:** priorizado somente o `window-header` nativo sobre a sobreposição visual da ficha, restaurando os alvos de clique de Close Window, Edit, Toggle Controls e Copy UUID, além da área livre para arrastar a janela. A zona dos Ability Scores permanece sobre o conteúdo rolável sem bloquear outros pontos da ficha.
+- **Sem novas funcionalidades:** Paper Doll, os 20 slots, Weapon Sets, DAS opcional, Inventory Grid/Native List, Bags, Favorites, Attunement e as duas áreas de scroll foram preservados da v0.2.1.
+- **Validação:** sintaxe e integração DOM/Chromium simulada com verificação dos seis atributos, botões de cabeçalho, zona de arraste, scroll, Collapse/Expand, re-render e alternância de abas. **Necessário QA no Foundry real antes de promover a RC.**
+
+
 ## v0.2.1 — Public QA — 2026-12-22
 
 - **Base de recuperação:** reconstruída diretamente sobre a fonte v0.1.5 fornecida pelo projeto. Mantidas as rotinas originais de inventário, Weapon Sets, DAS, Bags, Favorites, Attunement, drag-and-drop e verificações de integridade, sem importar o portal flutuante da v0.2.0.

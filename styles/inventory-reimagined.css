@@ -1055,7 +1055,7 @@
 /* inside sheet-body > main-content. No floating portal or copied UI.           */
 /* -------------------------------------------------------------------------- */
 .dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-header {
-  z-index: 3; /* header stays in front of both scrolling regions */
+  z-index: 3; /* character header over the two scrolling regions */
 }
 .dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body {
   mask-image: none; /* allow ONLY the sidebar to rise into free header space */
@@ -1148,4 +1148,19 @@
   .dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout .sheet-body > .main-content > .ir-split-collapse-toggle {
     transition: none;
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* v0.2.2 RC: native header and Ability Scores hit targets (D&D5e 6.1.2).     */
+/* Window chrome must win hit-testing over our elevated character sheet header. */
+/* Do not disable pointer events in either native header.                     */
+/* -------------------------------------------------------------------------- */
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout:not(.minimized) > .window-header {
+  position: relative;
+  z-index: 20;
+}
+/* The six native Ability Scores remain stationary and retain the full native  */
+/* 64px button hit areas, in front of the blue tab's scrolling content.         */
+.dnd5e2.sheet.actor.character.ir-enhanced.ir-split-layout.tab-details .ability-scores {
+  z-index: 2;
 }

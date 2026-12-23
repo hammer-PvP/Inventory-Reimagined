@@ -45,29 +45,18 @@ export function mountSplitLayout(root) {
   main.append(toggle);
   root.classList.add('ir-split-layout');
 
-  // Ability Scores are a separate native ApplicationV2 part outside
-  // main-content. When blue gets its own scroller, follow its scroll offset
-  // visually rather than cloning or relocating the native part; this keeps
-  // all native handlers and its original x/y coordinates at scrollTop = 0.
-  let scores = null;
-  const syncScores = () => {
-    // Depending on Foundry's part renderer, abilityScores may sit directly
-    // inside sheet-body OR window-content. Never reparent this native part.
-    const live = root.querySelector('.ability-scores');
-    if (scores !== live && scores?.isConnected) {
-      scores.style.transform = '';
-      scores.style.clipPath = '';
-    }
-    scores = live;
-    if (!scores?.isConnected) return;
-    const offset = Math.max(0, tabBody.scrollTop);
-    scores.style.transform = offset ? `translateY(${-offset}px)` : '';
-    // Clip the scrolled-away portion so the scores cannot float above the
-    // fixed header. The untouched score coordinates remain native at rest.
-    scores.style.clipPath = offset ? `inset(${offset}px 0 0 0)` : '';
+  // Ability Scores are a separate native ApplicationV2 part. D&D5e keeps
+  // these badges stationary while Skills/Saves scroll below them. Do not
+  // transform, clip, reparent, or listen to scroll on this native part.
+  // Also clear inline transforms left by v0.2.1 on a live sheet so the fix
+  // works after a partial ApplicationV2 render.
+  const resetNativeScores = () => {
+    const scores = root.querySelector('.ability-scores');
+    if (!scores) return;
+    scores.style.removeProperty('transform');
+    scores.style.removeProperty('clip-path');
   };
-  tabBody.addEventListener('scroll', syncScores, {passive:true});
-  syncScores();
+  resetNativeScores();
 
   let queued = false;
   const update = () => {
@@ -84,7 +73,7 @@ export function mountSplitLayout(root) {
     const rise = Math.min(MAX_RISE, Math.floor(available));
     root.style.setProperty('--ir-sidebar-rise', `${rise}px`);
     toggle.setAttribute('aria-expanded', String(!root.classList.contains('sidebar-collapsed')));
-    syncScores();
+    resetNativeScores();
   };
   const queue = () => {
     if (queued) return;
@@ -97,7 +86,7 @@ export function mountSplitLayout(root) {
   mutation.observe(root, {attributes:true, attributeFilter:['class']});
   const names = header.querySelector(':scope > .left');
   if (names) mutation.observe(names, {subtree:true, characterData:true, childList:true});
-  layouts.set(root, {main, sidebar, toggle, home, next, observer, mutation, update, tabBody, syncScores, get scores(){return scores;}});
+  layouts.set(root, {main, sidebar, toggle, home, next, observer, mutation, update, tabBody});
   update();
   return true;
 }
@@ -107,11 +96,9 @@ export function releaseSplitLayout(root) {
   if (!state) return;
   state.observer?.disconnect();
   state.mutation?.disconnect();
-  state.tabBody?.removeEventListener('scroll', state.syncScores);
-  if (state.scores?.isConnected) {
-    state.scores.style.transform = '';
-    state.scores.style.clipPath = '';
-  }
+  const scores = root.querySelector('.ability-scores');
+  scores?.style.removeProperty('transform');
+  scores?.style.removeProperty('clip-path');
   // In case the application is still mounted when the module is deactivated,
   // restore the exact same native control to its original card.
   if (state.home?.isConnected && state.toggle?.isConnected) {

@@ -1,13 +1,21 @@
-# Inventory Reimagined v0.2.1 — Public QA
+# Inventory Reimagined v0.2.2 — Release Candidate (RC)
 
-## Principal mudança
+## Objetivo
 
-Reconstrução do layout da ficha a partir da base funcional v0.1.5 fornecida pelo projeto. A arquitetura de portal flutuante introduzida em v0.2.0 foi descartada. Cabeçalho nativo fixo, sidebar com scroll próprio e fade superior, e conteúdo central com scroll próprio, tudo dentro da mesma janela do Foundry.
+Hotfix estritamente visual e de interação para corrigir duas regressões da v0.2.1: os seis Ability Scores seguiam a rolagem central e tinham áreas clicáveis reduzidas, enquanto o cabeçalho da janela podia impedir drag e cliques em Close, Edit, Toggle Controls e Copy UUID.
 
-## Preserve-se o comportamento
+## Alterações
 
-O Paper Doll, seus 20 slots, Weapon Sets, DAS opcional, Favorites, Grid/Native List, Bags, Attunement, regras de carga e avisos de segurança foram mantidos da v0.1.5. O botão nativo de Collapse alterna a largura da área central sem jogar a lateral para fora da janela. Sem cópia de Items ou migração de Actors.
+- Os Ability Scores ficam fixos no topo da aba Details, como no D&D5e 6.1.2 nativo. Skills e Saving Throws rolam abaixo deles. Nenhum componente nativo foi refeito.
+- Corrigida a prioridade das camadas entre o cabeçalho de janela (`window-header`), o cabeçalho do personagem e a área de conteúdo.
+- Preservada a estrutura de três áreas, com sidebar e aba central rolando independentemente, e o Collapse Sidebar.
+- Nenhum ajuste em itens, equipamentos, DAS, Bags, Favorites, Attunement ou transferência de documentos.
 
-## QA obrigatório no Foundry real
+## QA prioritário no Foundry instalado
 
-Abrir Details e conferir Ability Scores, Skills e Saves; testar Collapse, Expand e rolagens separadas, inclusive com uma bolsa extensa, alternando para Inventory e de volta a Details. Validar nomes compridos, redimensionamento da janela e equipamentos com DAS ativo/ausente. O teste Chromium realizado foi simulado e não homologa a build para produção.
+1. Mover a janela clicando nas partes livres do cabeçalho e usar Close/Edit/Toggle Controls/Copy UUID.
+2. Rolar Details para baixo e conferir os seis Ability Scores fixos no topo, clicáveis em toda a placa, com rolagem de Skills/Saves por baixo.
+3. Recolher/expandir a sidebar, redimensionar a janela e alternar entre Details, Inventory, Features e Spells.
+4. Verificar Paper Doll, drag-and-drop e DAS sem regressões.
+
+Os testes automáticos foram feitos em DOM/Chromium simulado. Esta RC **ainda não foi homologada dentro do Foundry V14.371 com D&D5e 6.1.2**.

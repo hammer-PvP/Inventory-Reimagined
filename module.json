@@ -2,7 +2,7 @@
   "id": "inventory-reimagined",
   "title": "Inventory Reimagined",
   "description": "D&D5e native-first paper doll, two independently scrolling sheet panes, Inventory Grid / Native List, native bags, visual slot reference and optional DAS integration (Public QA).",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "authors": [
     {
       "name": "Hammer-PvP"

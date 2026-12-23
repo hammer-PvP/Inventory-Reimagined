@@ -1,8 +1,19 @@
-# QA — Inventory Reimagined v0.2.1
+# QA — Inventory Reimagined v0.2.2 RC
+
+## Verificações exclusivas da v0.2.2 RC
+
+1. Na aba Details, após rolar a área central pelo menos 300px, conferir que STR, DEX, CON, INT, WIS e CHA permanecem nas mesmas posições no topo e que cada placa é clicável na sua superfície inteira (incluindo bordas e valores), sem acertar Skills por engano.
+2. Confirmar que Skills/Saving Throws são rolados por baixo dos Ability Scores, como no sistema nativo; não há transformações ou recortes inline nesses seis controles.
+3. Mover a janela arrastando por toda a área livre nativa do cabeçalho; confirmar Close, Edit, Toggle Controls e Copy UUID.
+4. Testar colapso/expansão da sidebar e rolagens independentes sem perda dos eventos de clique do cabeçalho.
+5. Alternar Details → Inventory → Features → Spells → Details, inclusive após re-renderizar; verificar que os seis Scores continuam no topo e que o cabeçalho permanece interativo.
+6. Fazer smoke com arma, escudo, DAS e bolsa/favoritos para garantir ausência de regressão funcional. Não realizar migração ou alteração destrutiva em um Actor de produção.
+
+**Automatizado:** testes de sintaxe e DOM/Chromium simulado passaram para os seis hit targets de Ability Scores (múltiplos pontos por placa), os cinco alvos da janela, a região de drag, scroll, Collapse/Expand, rerender e alternância de aba. Isso não equivale a teste dentro do Foundry real.
 
 ## Verificações de regressão críticas
 
-1. **Header fixo**: nome, classe, nível, XP, Rest, Heroic Inspiration e controles originais continuam exatamente no layout nativo.
+1. **Header fixo**: nome, classe, nível, XP, Rest, Heroic Inspiration, botões de janela e área de arraste continuam interativos no layout nativo.
 2. **Details**: Ability Scores, Skills, Saving Throws e Tools devem continuar funcionando, sem sobreposição ao rolar o conteúdo azul.
 3. **Sidebar**: Paper Doll com 20 slots + Weapon Sets + ataque/magia + Character Details; scroll próprio com fade superior.
 4. **Colapso**: nativo `toggleSidebar` recolhe a coluna amarela sem deixá-la fora da janela, com scrollbar/Death Saves ocultos; conteúdo azul ocupa a largura toda. Expandir restaura o scroll da coluna amarela.
