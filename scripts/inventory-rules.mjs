@@ -42,3 +42,40 @@ export function dasSourceSlot(from) {
   if (Number(from.set) < 0 || Number(from.set) > 1) return null;
   return `${Number(from.hand) === 1 ? 'offhand' : 'mainhand'}:${Number(from.set)+1}`;
 }
+
+const ARMOR_TYPES = new Set(["light", "medium", "heavy", "natural"]);
+/** Whole words only: "Springing" or "Snaring" must not be read as a ring. */
+const NAME_SLOTS = [
+  [["ring", "anel", "anéis"], ["ring1", "ring2"]],
+  [["amulet", "necklace", "pendant", "collar", "colar", "amuleto"], ["neck"]],
+  [["pauldron", "shoulder", "ombreira", "ombro"], ["shoulders"]],
+  [["cloak", "cape", "mantle", "manto", "capa"], ["back"]],
+  [["helmet", "helm", "hat", "hood", "capacete", "elmo", "chapéu"], ["head"]],
+  [["bracer", "vambrace", "wrist", "bracelete", "bracelet", "pulseira", "braçadeira"], ["wrists"]],
+  [["gauntlet", "glove", "luva", "manopla"], ["hands"]],
+  [["belt", "cinto"], ["waist"]],
+  [["boot", "shoe", "slipper", "bota", "sapato"], ["feet"]],
+  [["greave", "legguard", "legging", "pants", "trouser", "calça", "perneira"], ["legs"]],
+  [["tabard", "herald", "uniform", "tabardo", "heráldica"], ["clothes2", "clothes"]],
+  [["robe", "shirt", "clothes", "clothing", "tunic", "dress", "disguise", "roupa", "camisa", "disfarce", "vestido", "túnica"], ["clothes", "clothes2"]],
+  [["trinket", "charm", "talisman", "brooch", "broche"], ["trinket1", "trinket2"]],
+  [["armor", "armour", "breastplate", "mail", "armadura", "peitoral"], ["chest"]]
+].map(([words, slots]) => ({ slots, re: new RegExp(`(?<!\\p{L})(?:${words.join("|")})s?(?!\\p{L})`, "iu") }));
+
+/**
+ * Equipment slots an Item fits, or null when the module does not recognize it.
+ * The D&D5e equipment type decides first; the name is only used when the type is generic.
+ * In names with several matches the first word wins ("Hat of Disguise" is a hat).
+ */
+export function allowedSlots(item) {
+  const type = String(item?.system?.type?.value ?? "").toLowerCase();
+  if (ARMOR_TYPES.has(type)) return ["chest"];
+  if (type === "ring") return ["ring1", "ring2"];
+  const name = String(item?.name ?? "").normalize("NFC");
+  let best = null;
+  for (const { re, slots } of NAME_SLOTS) {
+    const index = name.search(re);
+    if (index >= 0 && (!best || index < best.index)) best = { index, slots };
+  }
+  return best?.slots ?? null;
+}

@@ -1,21 +1,18 @@
-# Inventory Reimagined v0.2.2 — Release Candidate (RC)
+# Inventory Reimagined v0.2.3 — Release Candidate (RC)
 
 ## Objetivo
 
-Hotfix estritamente visual e de interação para corrigir duas regressões da v0.2.1: os seis Ability Scores seguiam a rolagem central e tinham áreas clicáveis reduzidas, enquanto o cabeçalho da janela podia impedir drag e cliques em Close, Edit, Toggle Controls e Copy UUID.
+Estabilizar o arrastar e soltar de equipamentos e trocar menu e tooltip próprios pelos nativos, sem alterar o visual aprovado.
 
 ## Alterações
 
-- Os Ability Scores ficam fixos no topo da aba Details, como no D&D5e 6.1.2 nativo. Skills e Saving Throws rolam abaixo deles. Nenhum componente nativo foi refeito.
-- Corrigida a prioridade das camadas entre o cabeçalho de janela (`window-header`), o cabeçalho do personagem e a área de conteúdo.
-- Preservada a estrutura de três áreas, com sidebar e aba central rolando independentemente, e o Collapse Sidebar.
-- Nenhum ajuste em itens, equipamentos, DAS, Bags, Favorites, Attunement ou transferência de documentos.
+- Soltar um item fora de um destino válido não faz nada: sem cópia e sem aumento de quantidade.
+- Itens não ficam mais presos no slot antigo. Fichas já afetadas se corrigem sozinhas.
+- Slots corporais só aceitam itens elegíveis.
+- Botão Native List/Grid, pesquisa e contador de Attunement ficam em posição fixa.
+- O mouse sobre a Armor Class mostra a decomposição nativa do valor.
+- Menu de contexto e tooltip são os do D&D5e; `Expand` aparece apenas na Native List.
 
-## QA prioritário no Foundry instalado
+## Antes de instalar
 
-1. Mover a janela clicando nas partes livres do cabeçalho e usar Close/Edit/Toggle Controls/Copy UUID.
-2. Rolar Details para baixo e conferir os seis Ability Scores fixos no topo, clicáveis em toda a placa, com rolagem de Skills/Saves por baixo.
-3. Recolher/expandir a sidebar, redimensionar a janela e alternar entre Details, Inventory, Features e Spells.
-4. Verificar Paper Doll, drag-and-drop e DAS sem regressões.
-
-Os testes automáticos foram feitos em DOM/Chromium simulado. Esta RC **ainda não foi homologada dentro do Foundry V14.371 com D&D5e 6.1.2**.
+Esta é uma Release Candidate. Faça backup do mundo e experimente primeiro numa cópia.

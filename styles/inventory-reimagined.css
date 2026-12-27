@@ -1,4 +1,4 @@
-/* Inventory Reimagined v0.2.1 — D&D5e CharacterActorSheet Public QA */
+/* Inventory Reimagined — D&D5e CharacterActorSheet */
 .dnd5e2.sheet.actor.character.ir-enhanced {
   --dnd5e-sheet-sidebar-width: 288px;
   --ir-gold: #ba9b61;
@@ -364,8 +364,6 @@
   padding: 7px 2px;
   opacity: .7;
 }
-.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-toolbar .ir-search,
-.dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .ir-toolbar .ir-sort { display:none; }
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element .ir-indicator { display:none; }
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element li.ir-search-hidden,
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-list-mode .inventory-element li.ir-duplicate { display:revert; }
@@ -498,7 +496,7 @@
   height:24px;
 }
 
-/* === v0.1.1 QA patch: native controls remain in the DOM, just reorganized === */
+/* === Native controls remain in the DOM, just reorganized === */
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals {
   gap: 6px;
   padding: 10px 8px 12px;
@@ -892,6 +890,10 @@
   font:700 11px var(--font-primary);color:#dfbe6d;
   padding:2px 8px 0;letter-spacing:.04em;
 }
+/* The native card is a 3D context (preserve-3d). Without its own stacking context, the
+   scaled AC badge is drawn in place but never receives the pointer, so its tooltip and
+   its edit button do not respond. */
+.dnd5e2.sheet.actor.character.ir-enhanced .ir-defense-ac { isolation:isolate; }
 /* Character panel finish: shield/AC visible, exhaustion 1..6 as a horizontal strip. */
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-vitals .ir-defenses {
   grid-template-columns: 1.15fr 1fr;
@@ -944,18 +946,6 @@
   margin-left:auto; padding:1px 4px;border:1px solid rgba(200,177,119,.4);
   color:#e6d49f;background:#191f2b;cursor:pointer;
 }
-.ir-context-menu {
-  position:fixed; z-index:100000; width:215px;display:flex;flex-direction:column;
-  border:1px solid #a58a5b;border-radius:6px;padding:5px;
-  background:#171d28;box-shadow:0 8px 26px rgba(0,0,0,.68);
-}
-.ir-context-menu button {
-  padding:7px 9px;margin:1px;display:block;text-align:left;
-  background:none;color:#ebdfc6;border:0;border-radius:3px;
-  font:12px var(--font-primary);cursor:pointer;
-}
-.ir-context-menu button:hover {background:rgba(199,167,98,.22);}
-
 /* Unreleased development: bag headers accept drops while collapsed. */
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-header { cursor:pointer; }
 .dnd5e2.sheet.actor.character.ir-enhanced .ir-bag-header.ir-drop-target {

@@ -1,11 +1,11 @@
 # Inventory Reimagined — Manual do GM e do Jogador
 
-**Versão 0.2.2 — Release Candidate (RC para testes locais)**  
+**Versão 0.2.3 — Release Candidate (RC)**  
 **Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
 
 Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
 
-> **Status:** Public QA, ainda não homologada em sessão Foundry real. Antes de ativar em campanhas, faça backup do mundo e teste numa cópia. A integridade de itens, permissões, comércio e combinações com módulos externos requerem QA no ambiente do GM. Veja `QA.md`.
+> **Status:** Release Candidate. Antes de ativar em campanhas, faça backup do mundo e experimente numa cópia.
 
 ## Configuração do GM
 
@@ -22,8 +22,8 @@ O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A 
 
 ## Instalação manual
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.2**.
-2. Extraia o ZIP na pasta `FoundryVTT/Data/modules/`, resultando em `Data/modules/inventory-reimagined/module.json`.
+1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.3**.
+2. Extraia o conteúdo do ZIP dentro de `FoundryVTT/Data/modules/inventory-reimagined/`, resultando em `Data/modules/inventory-reimagined/module.json`.
 3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
 4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
 5. Em **Module Settings**, a opção **Enable inventory skin** permite retornar ao layout original após recarregar a aplicação. Desativar o módulo não apaga ou migra itens.
@@ -38,13 +38,13 @@ Depois da primeira publicação do release, o manifesto para instalação por UR
 
 Na **primeira ativação do módulo em cada mundo**, somente o GM recebe uma janela de verificação de equipamentos preexistentes. Revise armas, escudos, Weapon Sets e estados Equipped/Attuned, especialmente em mundos onde DAS e outras extensões já estavam em uso. Ao clicar **Entendi**, a confirmação é gravada nas configurações do mundo e **a janela não volta a aparecer**. Fechar a janela sem confirmar permite que o lembrete apareça em outra sessão.
 
-**O aviso não executa migração, não desequipa, não encerra sintonia e não cria/exclui Items.** A equipe de QA deve investigar qualquer escudo duplicado anterior sem excluir automaticamente documentos legítimos.
+**O aviso não executa migração, não desequipa, não encerra sintonia e não cria/exclui Items.** Se houver um escudo duplicado de antes, confira qual é o legítimo antes de excluir.
 
 ## Proteção de drops de equipamentos
 
-Um drop sobre os slots do nosso Paper Doll é interceptado na captura de eventos da ficha, para que o mesmo Item incorporado ao Actor não seja tratado também como uma importação pelo fluxo nativo de arraste. Operações simultâneas idênticas são desconsideradas enquanto estiverem pendentes, e um diagnóstico é emitido ao console se surgir um novo ID de Item durante a operação. Nenhum Item é automaticamente removido por esse diagnóstico.
+Só destinos explícitos alteram um Item: slots do Paper Doll, Main Inventory, bolsas, ícones de contêiner, Favorites e a Native List. Soltar um item do personagem em qualquer outro ponto da ficha (retrato, espaço entre slots, sidebar, cabeçalho, barra de pesquisa) **não faz nada**. Itens físicos vindos de fora também não são criados quando soltos no Paper Doll, na sidebar ou no cabeçalho; solte-os no Main Inventory.
 
-Essas medidas reduzem o risco de duplicação, mas **a causa histórica não foi reproduzida/isolada em Foundry real**. Faça backup do mundo e teste em uma cópia com as combinações de módulos utilizadas pela campanha.
+O arraste usa o mesmo controlador do D&D5e, para que o sistema reconheça um movimento dentro do mesmo Actor em vez de uma cópia. Um diagnóstico continua sendo emitido no console se surgir um novo ID de Item durante uma troca de equipamento. Nenhum Item é removido automaticamente.
 
 ## Character Panel
 
@@ -78,8 +78,9 @@ Abaixo do retrato: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Os p
 ### Equipar e movimentar
 
 - **Arraste** um Item do Main Inventory ou de uma bolsa para um slot corporal. Se ocupado, o item existente é desequipado, respeitando as permissões do documento. O novo Item mantém sua identidade.
-- **Arraste um Item de slot** de volta para a Main Inventory para desequipar, ou para outro slot para mover/trocar.
-- **Botão direito** em slot ocupado: Usar/Atacar, Inspecionar, Desequipar e outras opções disponíveis.
+- **Arraste um Item de slot** de volta para a Main Inventory para desequipar, ou para outro slot para mover/trocar. Entre slots, o destino precisa ser elegível; numa troca, os dois itens precisam caber, senão nada muda.
+- **Elegibilidade:** o tipo do D&D5e decide primeiro (armaduras no peito, anéis nos slots de anel, armas e escudos nos Weapon Sets); depois vale o nome do item. Item não reconhecido pode ir em qualquer slot que não seja de arma.
+- **Botão direito** em slot ocupado: menu nativo do D&D5e. **Unequip** libera o slot. Numa arma do conjunto inativo, **Equip** ativa esse conjunto; para retirá-la do conjunto, arraste-a para a Grid.
 - Equipamentos representados nos slots deixam de ocupar um cartão duplicado na Grid; o **Native List** permanece completo.
 - A posição visual é salva nas flags do Inventory Reimagined. Esta associação visual **não cria** um novo Item nem altera a definição das propriedades do D&D5e.
 
@@ -93,7 +94,7 @@ Abaixo do retrato: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Os p
 
 **Com DAS Combat UI 0.45.0 ativo:** o Inventory Reimagined lê os Weapon Sets do DAS. Quando sua barra está exibindo o mesmo Actor, usa `bar.setWeaponSlot` e `bar.selectWeaponSet`. **Se não houver token na Scene, não houver token selecionado ou a barra estiver em outro Actor**, o Inventory Reimagined utiliza um adaptador que importa, em tempo de execução, funções exportadas do próprio DAS e aplica a operação **ao Actor da ficha**. A identidade do Actor vem da ficha, nunca da seleção da Scene. O arraste originado na UI do DAS é reconhecido quando contém o payload esperado. O DAS não é copiado nem modificado.
 
-**Atenção:** o adaptador alternativo usa exports internos da versão específica **DAS Combat UI 0.45.0**, não uma API pública estável de mutação por Actor. Outros releases do Combat UI exigem revalidação e a integração pode recusar a operação caso o contrato mude. O código foi testado com algoritmos reais do DAS e Actors simulados, **mas ainda não foi homologado no Foundry real**. É indispensável testar Set 1/2, bônus de AC do escudo, presença/ausência de token e operações entre clientes antes de usar em produção.
+**Atenção:** o adaptador alternativo usa exports internos da versão específica **DAS Combat UI 0.45.0**, não uma API pública estável de mutação por Actor. Outros releases do Combat UI exigem revalidação e a integração pode recusar a operação caso o contrato mude.
 
 **Sem DAS:** dois conjuntos independentes armazenados pelo Inventory Reimagined e troca dos estados `system.equipped` usando operações normais dos documentos D&D5e. Em ambos os casos, itens de conjuntos inativos permanecem visíveis no painel.
 
@@ -103,7 +104,7 @@ Ordem visual: **carga e contêineres nativos → contador de Attunement → Sear
 
 - **Grid:** inventário principal em blocos quadrados com imagem original, borda por raridade, quantidade, usos, estrela verde quando equipado e asterisco dourado quando sintonizado.
 - **Native List:** lista original do D&D5e, com colunas, ações, ataques e dados detalhados. Só muda a apresentação do **Main Inventory**. Favorites e Bags & Containers permanecem no mesmo local nos dois modos.
-- **Search** e **Sort** agem na Grid. Os modos são **Manual**, Name, Quantity, Rarity, Weight e Value. Na Native List prevalecem controles e ordenação nativos.
+- A barra **Search / Sort / alternância** é a mesma nos dois modos. Na Native List, a pesquisa da barra e a pesquisa nativa ficam sincronizadas, e o **Sort** da barra fica desativado porque a lista usa a ordenação nativa. Na Grid, os modos de Sort são **Manual**, Name, Quantity, Rarity, Weight e Value.
 - **Manual:** segure/arraste o Item até uma célula vazia ou ocupada. A posição é salva em flags; o documento não é recriado. Ao usar filtros, limpe a pesquisa antes de reorganizar.
 - A quantidade de **slots de referência** é calculada a partir da capacidade máxima de carga do Actor, com o padrão **2 kg / slot** e arredondamento **sempre para baixo**. O valor exibido é apenas um indicador visual (por exemplo, `55/60`), **não um limite de recebimento**: mesmo acima da referência, o jogador ainda pode adicionar itens. O peso total e Encumbrance continuam sendo calculados pelo D&D5e.
 - A Grid mostra **todos os itens existentes + 10 células vazias** por padrão, sem desenhar todos os slots de referência. Uma posição manual mais distante também permanece acessível.
@@ -124,35 +125,34 @@ Cada Item de tipo `container` ganha uma seção própria e expansível no rodap�
 - **Da bolsa para outro contêiner:** encaminha o movimento pela validação do documento, incluindo autorização para revelar conteúdo do destino.
 - **Da bolsa para slot do corpo:** equipa pelo fluxo da ficha, quando permitido.
 - **Clique:** usa o item/Activity nativa quando disponível, caso contrário abre seus detalhes.
-- **Botão direito:** menu contextual. **↗** abre a ficha nativa do contêiner.
+- **Botão direito:** menu nativo do D&D5e. **↗** abre a ficha nativa do contêiner.
 - **Clique no ícone de contêiner da área superior:** expande e localiza a **nossa Grid** correspondente no rodapé, em vez de abrir diretamente a lista nativa.
 - **Bolsa recolhida:** arrastar um Item para seu cabeçalho guarda-o nela, mesmo sem expandir a bolsa.
 - **Quiver por quantidade:** o medidor utiliza o valor atual de capacidade do documento (`system.computeCapacity()`); se o GM altera 20 para 40, a indicação acompanha essa mudança. Dez stacks de duas flechas são dez células visuais, mas vinte unidades para o contador.
 - **Contêiner por peso:** exibe os valores de peso fornecidos pelo sistema, sem converter peso automaticamente em quantidade de células.
 - **Contêiner por volume:** volume nominal é mostrado quando disponível; como o D&D5e não fornece volume individual confiável para todos os itens, o módulo **não inventa validação de volume**.
 
-Somente movimentos dentro do **mesmo Actor** são interceptados pela nova Grid. Drops externos (Item Piles, outra ficha, compêndio) devem usar o caminho nativo e exigem validação diferencial antes de uso em produção.
+Somente movimentos dentro do **mesmo Actor** são interceptados pela nova Grid. Drops externos (Item Piles, outra ficha, compêndio) usam o caminho nativo.
 
 ## Attunement (Sintonia)
 
 Nos cartões e slots: **✦ verde** no canto esquerdo = Equipped; **✶ dourado** no canto direito = Attuned. Essas marcações são independentes.
 
-O **contador ✶ Attunement atual/máximo** fica na parte superior da aba Inventory, derivado do Actor. Ao abrir o menu contextual de um Item que exige sintonia, o jogador proprietário pode **confirmar Attunement** ou **encerrá-lo**; antes de ativar, há confirmação e verificação do limite. Equipar não sintoniza automaticamente. Desequipar não encerra automaticamente a sintonia.
+O **contador ✶ Attunement atual/máximo** fica na parte superior da aba Inventory, derivado do Actor. Para sintonizar ou encerrar a sintonia, use a opção **Attune / Unattune** do menu nativo do Item; as regras são as do D&D5e. Equipar não sintoniza automaticamente. Desequipar não encerra automaticamente a sintonia.
 
-## Menus e Activities / DAS Core
+## Menus, tooltips e Activities
 
-Use o botão direito no cartão do Main Inventory, no Item de uma Bag ou no slot ocupado para visualizar ações aplicáveis. **Use / Attack** mantém o encaminhamento nativo do D&D5e, permitindo o DAS Core participar quando está ativo. **Use without DAS** só aparece se o DAS Core oferecer a API pública `api.vanilla.use`. Em todos os casos, efeitos, rolagens e consumos pertencem ao Game System/módulos responsáveis.
+O botão direito em cartões da Grid, itens de bolsas e slots ocupados abre o **menu nativo do D&D5e**, incluindo as opções que outros módulos (como o DAS) adicionam a ele. A única opção retirada é **Expand**, que só existe na linha da Native List e continua disponível lá. O mouse sobre um item mostra o **tooltip nativo**. Clicar no item mantém o uso nativo; efeitos, rolagens e consumos pertencem ao Game System e aos módulos responsáveis.
 
 ## Segurança e limites conhecidos
 
-- **A nova arquitetura de rolagens ainda não passou por QA real no Foundry 14.371.** Testes realizados contra fontes exatas e simulação em Chromium; resultados não substituem testes numa sessão.
 - Não instala nem modifica DAS, Item Piles ou D&D5e. Não aciona GM sockets nem atualizações privilegiadas para equipar outros Actors.
 - Não implementa esquema de comércio próprio, migrador nem restrição operacional por número de slots. A referência de 1.000 não é limite; não há overflow forçado por contagem visual.
 - A seleção de modo `Versatile` durante um ataque continua delegada à Activity/DAS. Não se aplica um modificador próprio de dano.
 - Itens aninhados são mostrados até cinco níveis, de acordo com o limite de profundidade de contêineres D&D5e.
 - O gesto usa drag-and-drop HTML5; o temporizador de clique prolongado de 300 ms permanece pendente.
 - Se um módulo externo impedir a escrita por hooks/permissões, a operação pode ser recusada; não se tenta contornar a proteção.
-- **Compatibilidade DAS 0.45.0:** o caminho sem Actor na barra depende das funções exportadas dessa versão específica e precisa de QA real. Com versões diferentes, a operação pode ser recusada por segurança; não se simula token nem se altera a instalação do DAS.
+- **Compatibilidade DAS 0.45.0:** o caminho sem Actor na barra depende das funções exportadas dessa versão específica. Com versões diferentes, a operação pode ser recusada por segurança; não se simula token nem se altera a instalação do DAS.
 
 ## Ajuda para relatar bugs
 

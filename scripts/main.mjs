@@ -1,9 +1,9 @@
 /**
- * Inventory Reimagined — v0.2.1 Public QA.
+ * Inventory Reimagined — v0.2.3 Release Candidate.
  * D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
-import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot } from "./inventory-rules.mjs";
+import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot, allowedSlots } from "./inventory-rules.mjs";
 import { loadDASActorBridge, cachedDASActorBridge } from "./das-actor-bridge.mjs";
 import { mountSplitLayout, releaseSplitLayout } from "./split-layout.mjs";
 const MODULE_ID = "inventory-reimagined";
@@ -15,7 +15,7 @@ const guardedSheetRoots = new WeakSet();
 const pendingEquipmentDrops = new Set();
 let curations = null;
 const SLOT_COLUMNS = {
-  // Character-panel layout approved in QA: 8 slots per column, 4 weapons along the bottom.
+  // Character-panel layout: 8 slots per column, 4 weapons along the bottom.
   left: ["head", "neck", "shoulders", "back", "chest", "clothes2", "clothes", "wrists"],
   right: ["hands", "waist", "legs", "feet", "ring1", "ring2", "trinket1", "trinket2"],
   weapons: ["mainhand:1", "offhand:1", "mainhand:2", "offhand:2"]
@@ -61,7 +61,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   if (game.system.id !== "dnd5e") return;
   if (game.system.version !== "6.1.2") {
-    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; v0.2.1 targets 6.1.2.`);
+    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; this version targets 6.1.2.`);
     return; // fail closed on a system version not inspected
   }
   try {
@@ -147,40 +147,89 @@ function mount(app) {
     states.set(app, state);
   }
   root.classList.add("ir-enhanced");
-  // Capture at the sheet root, before the native ApplicationV2 Item drop handler.
-  // Equipment drops are movements of existing embedded Items, never document imports.
+  // The root survives partial renders, so every sheet-wide listener is bound once.
   if (!guardedSheetRoots.has(root)) {
     guardedSheetRoots.add(root);
-    root.addEventListener("drop", event => {
-      const slot = event.target?.closest?.(".ir-paperdoll .ir-slot");
-      if (!slot || !root.contains(slot)) return;
-      blockDrop(event); // even an invalid source cannot be interpreted as an Item copy
-      slot.classList.remove("ir-drop-target");
-      const data = parseDrop(event, app.actor);
-      if (!data || !canEditSlot(app, root, data.item)) return;
-      const slotId = slot.dataset.slot;
-      if (data.extra.fromSlot === slotId) return;
-      if (data.fromDAS) {
-        const bar = dasFor(app.actor);
-        if (bar) bar.dropped = true;
-      }
-      const operationKey = `${app.actor.uuid}:${data.item.id}:${slotId}`;
-      if (pendingEquipmentDrops.has(operationKey)) return;
-      pendingEquipmentDrops.add(operationKey);
-      const originalIds = new Set(app.actor.items.map(i => i.id));
-      Promise.resolve(equipIntoSlot(app, root, slotId, data.item, data.extra.fromSlot))
-        .catch(error => console.warn(`[${MODULE_ID}] Equipment drop failed`, error))
-        .finally(() => {
-          pendingEquipmentDrops.delete(operationKey);
-          const newIds = app.actor.items.filter(i => !originalIds.has(i.id)).map(i => i.id);
-          if (newIds.length) console.warn(`[${MODULE_ID}] Equipment drop created unexpected Item documents; review Actor ${app.actor.uuid}`, newIds);
-        });
-    }, true);
+    // Capture phase: runs before the native ApplicationV2 Item drop handler.
+    root.addEventListener("drop", event => guardDrop(app, root, event), true);
+    bindNativeItemMenu(app, root);
   }
   activeApps.add(app);
   mountSidebar(app, root, state);
   mountSplitLayout(root);
   mountInventory(app, root, state);
+}
+
+const PHYSICAL_TYPES = new Set(["weapon", "equipment", "consumable", "loot", "tool", "container"]);
+// Areas with their own drop handler: Main Inventory, bags and Favorites.
+const DROP_AREAS = ".ir-main-grid, .ir-bag-grid, .ir-bag-header, .ir-favorites-host";
+const INERT_AREAS = ".sidebar, .sheet-header, .window-header";
+
+/**
+ * Only explicit destinations may change an Item. Any other drop is cancelled here,
+ * otherwise the native sheet handler can interpret it as a request to create a copy.
+ */
+function guardDrop(app, root, event) {
+  // Browsers may report the text inside an element as the drop target.
+  const target = event.target?.closest ? event.target : event.target?.parentElement;
+  if (!target) return;
+  const slot = target.closest(".ir-paperdoll .ir-slot");
+  if (slot) {
+    blockDrop(event); // even an invalid source cannot be interpreted as an Item copy
+    slot.classList.remove("ir-drop-target");
+    return dropOnSlot(app, root, slot.dataset.slot, parseDrop(event, app.actor));
+  }
+  if (target.closest(DROP_AREAS)) return;
+  const data = parseDrop(event, app.actor);
+  if (!data) {
+    if (isExternalItemOnInertArea(event, target)) blockDrop(event);
+    return;
+  }
+  // Spells, features and other non-inventory Items keep their native sorting.
+  if (!PHYSICAL_TYPES.has(data.item.type)) return;
+  const state = states.get(app);
+  if (state?.mode === "list" && target.closest('.tab[data-tab="inventory"] .inventory-element')) return;
+  blockDrop(event);
+  keepDASSource(app, data);
+  const icon = target.closest(".containers [data-item-id]");
+  if (icon && state && canEditSlot(app, root, data.item))
+    void transferItem(app, root, data, state, icon.dataset.itemId, 0);
+}
+
+/** An Item from outside this Actor must not be created by dropping it on the equipment panel. */
+function isExternalItemOnInertArea(event, target) {
+  const data = readDragData(event);
+  if (data?.type !== "Item") return false;
+  if (target.closest(".ir-paperdoll")) return true;
+  if (!target.closest(INERT_AREAS)) return false;
+  // Classes, spells and features may still be dropped on the native header or sidebar.
+  let source = null;
+  try { source = fromUuidSync(data.uuid); } catch { /* unresolved source: leave it to D&D5e */ }
+  return PHYSICAL_TYPES.has(source?.type);
+}
+
+function dropOnSlot(app, root, slotId, data) {
+  if (!data) return;
+  keepDASSource(app, data);
+  if (!canEditSlot(app, root, data.item) || data.extra.fromSlot === slotId) return;
+  const operationKey = `${app.actor.uuid}:${data.item.id}:${slotId}`;
+  if (pendingEquipmentDrops.has(operationKey)) return;
+  pendingEquipmentDrops.add(operationKey);
+  const originalIds = new Set(app.actor.items.map(i => i.id));
+  Promise.resolve(equipIntoSlot(app, root, slotId, data.item, data.extra.fromSlot))
+    .catch(error => console.warn(`[${MODULE_ID}] Equipment drop failed`, error))
+    .finally(() => {
+      pendingEquipmentDrops.delete(operationKey);
+      const newIds = app.actor.items.filter(i => !originalIds.has(i.id)).map(i => i.id);
+      if (newIds.length) console.warn(`[${MODULE_ID}] Equipment drop created unexpected Item documents; review Actor ${app.actor.uuid}`, newIds);
+    });
+}
+
+/** DAS treats a drop outside its Bar as a removal unless the drop is marked as handled. */
+function keepDASSource(app, data) {
+  if (!data.fromDAS) return;
+  const bar = dasFor(app.actor);
+  if (bar) bar.dropped = true;
 }
 
 function node(tag, cls, text) {
@@ -222,30 +271,16 @@ function isEquippable(item) {
     && item.type !== "container" && ("equipped" in (item.system ?? {}));
 }
 
-// A heuristic is used ONLY to show pre-existing equipped items that have no chosen slot.
-// This does not change the game system's data and has no mechanical restrictions.
+// Used to show equipped Items without a chosen slot and to pick a target for "Equip".
 function proposedSlot(item) {
-  const name = item.name?.toLocaleLowerCase() ?? "";
-  const type = item.type;
-  const kind = String(item.system?.type?.value ?? "").toLowerCase();
-  const test = re => re.test(name);
-  if (test(/ring|anel/)) return ["ring1", "ring2"];
-  if (test(/amulet|necklace|pendant|collar|colar|amuleto/)) return ["neck"];
-  if (test(/pauldron|shoulder|ombreira|ombro/)) return ["shoulders"];
-  if (test(/cloak|cape|mantle|manto|capa/)) return ["back"];
-  if (test(/helmet|helm|hat|hood|capacete|elmo|chapéu/)) return ["head"];
-  if (test(/bracer|vambrace|wrist|bracelete|bracelet|pulseira|braçadeira/)) return ["wrists"];
-  if (test(/gauntlet|glove|luva/)) return ["hands"];
-  if (test(/belt|cinto/)) return ["waist"];
-  if (test(/boot|shoe|slipper|bota|sapato/)) return ["feet"];
-  if (test(/greave|legguard|leggings|pants|trouser|calça|perneira/)) return ["legs"];
-  if (test(/tabard|herald|uniform|tabardo|heráldica/)) return ["clothes2", "clothes"];
-  if (test(/robe|shirt|clothes|clothing|tunic|dress|disguise|roupa|camisa|disfarce|vestido/)) return ["clothes", "clothes2"];
-  if (test(/trinket|charm|talisman|brooch|broche/)) return ["trinket1", "trinket2"];
-  if (type === "weapon") return ["mainhand:1", "mainhand:2", "offhand:1", "offhand:2"];
-  if (test(/shield|escudo/) || kind === "shield") return ["offhand:1", "offhand:2"];
-  if (type === "equipment" && (kind.includes("armor") || test(/armor|armour|breastplate|mail|armadura|peitoral/))) return ["chest"];
-  return ["trinket1", "trinket2", "clothes", "clothes2", "chest", "wrists", "hands"];
+  if (item.type === "weapon") return ["mainhand:1", "mainhand:2", "offhand:1", "offhand:2"];
+  if (isShield(item)) return ["offhand:1", "offhand:2"];
+  return allowedSlots(item) ?? ["trinket1", "trinket2", "clothes", "clothes2", "chest", "wrists", "hands"];
+}
+/** Items the module does not recognize fit any slot except the Weapon Sets. */
+function canPlace(item, slotId) {
+  if (isWeaponItem(item) || WEAPONS.includes(slotId)) return isWeaponItem(item) && WEAPONS.includes(slotId);
+  return allowedSlots(item)?.includes(slotId) ?? true;
 }
 
 // v0.1.3: display both sets while only one set is mechanically equipped.
@@ -297,7 +332,6 @@ function hasProperty(item, prop) {
   return !!(p?.has?.(prop) ?? (Array.isArray(p) && p.includes(prop)));
 }
 function twoHanded(item) { return hasProperty(item, "two") && !hasProperty(item, "ver"); }
-function requiredAttunement(item) { return ["required", "optional"].includes(item?.system?.attunement); }
 function attunementCount(actor) {
   const attr = actor.system?.attributes?.attunement;
   return { value: Number(attr?.value ?? actor.items.filter(i => i.system?.attuned).length),
@@ -317,7 +351,7 @@ function resolveEquippedSlots(actor) {
   for (const [slot, id] of Object.entries(saved)) {
     if (WEAPONS.includes(slot)) continue;
     const item = actor.items.get(id);
-    if (!isEquippable(item) || !item.system.equipped || seen.has(id)) continue;
+    if (!isEquippable(item) || !item.system.equipped || seen.has(id) || !canPlace(item, slot)) continue;
     found[slot] = item; seen.add(id);
   }
   // Preserve native equipment not yet assigned by the player.
@@ -344,22 +378,36 @@ function itemDragData(item, extra={}) {
   } : undefined;
   return { ...item.toDragData(), inventoryReimagined: extra, ...(dduWeaponSlot ? { dduWeaponSlot } : {}) };
 }
-function dragItem(event, item, extra={}) {
-  if (!item?.isOwner) return event.preventDefault();
-  const data = itemDragData(item, extra);
-  event.dataTransfer.setData("text/plain", JSON.stringify(data));
-  event.dataTransfer.effectAllowed = "copyMove";
+/**
+ * Start the drag through the D&D5e controller. It stores the payload that lets every
+ * native drop target recognize a move inside the same Actor instead of a copy.
+ */
+function bindItemDrag(el, getDrag) {
+  const DragDrop = CONFIG.ux.DragDrop;
+  const controller = new DragDrop({ callbacks: {
+    dragstart: event => {
+      const { item, extra } = getDrag() ?? {};
+      if (!item?.isOwner) return event.preventDefault();
+      game.tooltip?.deactivate();
+      event.dataTransfer.setData("text/plain", JSON.stringify(itemDragData(item, extra)));
+      event.dataTransfer.effectAllowed = "all"; // Favorites use "link", bags and slots use "move"
+    }
+  } });
+  el.addEventListener("dragstart", event => controller._handleDragStart(event));
+  el.addEventListener("dragend", event => controller._handleDragEnd(event));
 }
-function parseDrop(event, actor) {
+function readDragData(event) {
   let data;
   try {
     // Same extractor used by native D&D5e and DAS applications.
     data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
   } catch { /* fallback for simulated/test environments */ }
-  if (!data?.uuid) {
-    try { data = JSON.parse(event.dataTransfer?.getData("text/plain") || "null"); }
-    catch { return null; }
-  }
+  if (data?.uuid) return data;
+  try { return JSON.parse(event.dataTransfer?.getData("text/plain") || "null"); }
+  catch { return null; }
+}
+function parseDrop(event, actor) {
+  const data = readDragData(event);
   if (data?.type !== "Item" || typeof data.uuid !== "string") return null;
   const prefix = `${actor.uuid}.Item.`;
   if (!data.uuid.startsWith(prefix)) return null; // never steal an external Actor transfer
@@ -378,8 +426,14 @@ async function safeOperation(action, msg="Action blocked by native validation or
   try { return await action(); }
   catch(error) { console.warn(`[${MODULE_ID}]`, error); inform(msg); return false; }
 }
+/** Foundry merges objects on update: a slot that is no longer used must be deleted explicitly. */
 async function writeSlots(actor, positions) {
-  return actor.setFlag(MODULE_ID, EQUIPMENT_FLAG, positions);
+  const path = `flags.${MODULE_ID}.${EQUIPMENT_FLAG}`;
+  const update = {};
+  for (const slot of Object.keys(actor.getFlag(MODULE_ID, EQUIPMENT_FLAG) ?? {}))
+    if (!(slot in positions)) update[`${path}.${slot}`] = _del;
+  for (const [slot, id] of Object.entries(positions)) update[`${path}.${slot}`] = id;
+  if (Object.keys(update).length) await actor.update(update);
 }
 async function syncLocalWeapons(actor, positions, active) {
   // The ONLY native equipped state is on the currently held weapons/shield.
@@ -525,15 +579,14 @@ async function equipIntoSlot(app, root, slotId, item, sourceSlot=null) {
   if(!canEditSlot(app,root,item))return inform("no permission to equip this Item.");
   if(!isEquippable(item))return inform("this Item has no native Equipped property.");
   if(WEAPONS.includes(slotId))return setWeaponSlot(app,root,slotId,item,sourceSlot);
+  if(!canPlace(item,slotId))return inform(`${item.name} does not fit this slot.`);
   return safeOperation(async()=>{
     const actor=app.actor;
     const current=resolveEquippedSlots(actor)[slotId];
     const saved=savedSlots(actor);
-    if(sourceSlot && WEAPONS.includes(sourceSlot)){
-      const removed=await setWeaponSlot(app,root,sourceSlot,null);
-      if(removed===false)return false;
-    }
-    if(sourceSlot && !WEAPONS.includes(sourceSlot) && sourceSlot!==slotId){
+    if(sourceSlot && current && !canPlace(current,sourceSlot))
+      return inform(`${current.name} does not fit the other slot, so the swap was cancelled.`);
+    if(sourceSlot && sourceSlot!==slotId){
       if(current)saved[sourceSlot]=current.id;
       else delete saved[sourceSlot];
     }else if(current && current.id!==item.id){
@@ -555,7 +608,8 @@ async function removeSlot(app, root, id) {
   if(!item)return false;
   return safeOperation(async()=>{
     await item.update({"system.equipped":false});
-    const saved=savedSlots(app.actor);delete saved[id];
+    const saved=savedSlots(app.actor);
+    for(const slot of Object.keys(saved))if(slot===id || (!WEAPONS.includes(slot) && saved[slot]===item.id))delete saved[slot];
     await writeSlots(app.actor,saved);
     refreshSheet(app,root);
     return true;
@@ -579,35 +633,19 @@ function makeSlot(app, root, id) {
   img.src = chooseIcon(app.actor, id); img.alt = ""; img.draggable = false;
   img.addEventListener("error", () => { img.src = "systems/dnd5e/icons/svg/items/equipment.svg"; }, { once:true });
   wrapper.append(img);
-  wrapper.addEventListener("dragstart", event => {
+  bindItemDrag(wrapper, () => {
     const item = resolveEquippedSlots(app.actor)[id];
-    if (!canEditSlot(app, root, item) || !item) return event.preventDefault();
-    dragItem(event, item, { fromSlot: id });
+    return item && canEditSlot(app, root, item) ? { item, extra: { fromSlot: id } } : null;
   });
   for (const name of ["dragover", "dragenter"]) wrapper.addEventListener(name, event => {
     if (!canEditSlot(app, root)) return;
     event.preventDefault(); wrapper.classList.add("ir-drop-target");
   });
   wrapper.addEventListener("dragleave", () => wrapper.classList.remove("ir-drop-target"));
-  wrapper.addEventListener("drop", event => {
-    wrapper.classList.remove("ir-drop-target");
-    const data = parseDrop(event, app.actor);
-    if (!data || !canEditSlot(app, root, data.item)) return;
-    blockDrop(event);
-    if (data.extra.fromSlot === id) return;
-    if(data.fromDAS){const bar=dasFor(app.actor);if(bar)bar.dropped=true;}
-    equipIntoSlot(app, root, id, data.item, data.extra.fromSlot);
-  });
   wrapper.addEventListener("click", event => {
     event.stopPropagation();
     const item = resolveEquippedSlots(app.actor)[id];
     if (item) nativeUseSlotItem(app, root, item);
-  });
-  wrapper.addEventListener("contextmenu", event => {
-    const item = resolveEquippedSlots(app.actor)[id];
-    if (!item) return;
-    event.preventDefault(); event.stopPropagation();
-    contextMenu(app, root, item, event, id);
   });
   wrapper.addEventListener("keydown", event => {
     if (!["Enter", " "].includes(event.key)) return;
@@ -625,10 +663,10 @@ function refreshPaperdoll(app, root) {
       && twoHanded(ws.sets[Number(el.dataset.slot.split(":")[1])-1]?.[0]));
     el.draggable = !!item;
     el.querySelectorAll(":scope > .ir-item-image, :scope > .ir-slot-indicator").forEach(n => n.remove());
+    setNativeItem(app, el, item);
     if (!item) { el.title = el.dataset.slot; continue; }
     const picture = node("img", "ir-item-image");
     picture.src = item.img; picture.alt = ""; picture.draggable = false; el.append(picture);
-    el.title = item.name;
     el.style.setProperty("--ir-equipped-rarity", RARITIES[item.system?.rarity] ?? "#586474");
     const weaponSlot = WEAPONS.includes(el.dataset.slot);
     const inActive = !weaponSlot || (Number(el.dataset.slot.split(":")[1])-1) === ws.active;
@@ -765,8 +803,8 @@ function refreshSheet(app, root) {
 // One item card implementation shared by Main Inventory and all containers.
 function cardFor(app, root, item, state, destination) {
   const card = node("div", "ir-item-card");
-  card.tabIndex=0; card.draggable=!!item.isOwner; card.dataset.itemId=item.id;
-  card.title = item.name;
+  card.tabIndex=0; card.draggable=!!item.isOwner;
+  setNativeItem(app, card, item);
   card.style.setProperty("--ir-rarity", RARITIES[item.system?.rarity] ?? "#586474");
   const picture=node("img", "ir-card-image"); picture.src=item.img; picture.alt=""; picture.draggable=false;
   card.append(picture);
@@ -776,15 +814,11 @@ function cardFor(app, root, item, state, destination) {
   if(uses && Number(uses.max)>0) card.append(indicator("ir-charges",`${uses.value ?? 0}/${uses.max}`));
   if(item.system?.equipped) card.append(indicator("ir-equipped", "✦"));
   if(item.system?.attuned) card.append(indicator("ir-attuned","✶"));
-  if(requiredAttunement(item) && !item.system?.attuned) card.title+= " · Attunement required";
   card.addEventListener("click", () => nativeUseSlotItem(app, root, item));
   card.addEventListener("keydown", e => {
     if(e.key === "Enter" || e.key === " "){ e.preventDefault(); card.click(); }
   });
-  card.addEventListener("contextmenu", e => {
-    e.preventDefault(); e.stopPropagation(); contextMenu(app, root, item, e);
-  });
-  card.addEventListener("dragstart",e=>dragItem(e,item,{fromBag:destination ?? null}));
+  bindItemDrag(card, () => ({ item, extra: { fromBag: destination ?? null } }));
   return card;
 }
 function indicator(cls,label) {
@@ -903,6 +937,18 @@ async function manualMove(app,item,state,containerId,index) {
     const sort= rootOf(app)?.querySelector('.ir-toolbar .ir-sort');if(sort)sort.value="manual";
   },"could not move or reorder item.");
 }
+async function transferItem(app,root,data,state,containerId,index) {
+  return safeOperation(async()=>{
+    if(data.extra.fromSlot){
+      const source=resolveEquippedSlots(app.actor)[data.extra.fromSlot];
+      if(source?.id===data.item.id){
+        const removed=await removeSlot(app,root,data.extra.fromSlot);
+        if(removed===false)return;
+      }
+    }
+    await manualMove(app,data.item,state,containerId,index);
+  },"could not transfer item between inventories.");
+}
 function gridDropSetup(app,root,grid,state,containerId) {
   grid.dataset.irContainer=containerId??"";
   // Native Foundry DnD hooks on the application must not swallow our local grid
@@ -923,22 +969,8 @@ function gridDropSetup(app,root,grid,state,containerId) {
     blockDrop(event);
     const cell=event.target.closest("[data-ir-index]");
     const index=cell?Number(cell.dataset.irIndex):grid.querySelectorAll(".ir-item-card").length;
-    // DAS considers a drop outside its Bar a request to remove the source.
-    // Mark a successful drop here before the source fires dragend.
-    if(data.fromDAS) {
-      const bar=dasFor(app.actor);
-      if(bar)bar.dropped=true;
-    }
-    safeOperation(async()=>{
-      if(data.extra.fromSlot){
-        const source=resolveEquippedSlots(app.actor)[data.extra.fromSlot];
-        if(source?.id===data.item.id){
-          const removed=await removeSlot(app,root,data.extra.fromSlot);
-          if(removed===false)return;
-        }
-      }
-      await manualMove(app,data.item,state,containerId,Math.max(0,index));
-    },"could not transfer item between inventories.");
+    keepDASSource(app,data);
+    void transferItem(app,root,data,state,containerId,Math.max(0,index));
   },true);
 }
 
@@ -1064,47 +1096,73 @@ function renderBags(app,root,target,state) {
   containers.forEach(bag=>renderContainer(bag));
 }
 
-function contextMenu(app,root,item,event,slot=null) {
-  document.querySelector(".ir-context-menu")?.remove();
-  const menu=node("div","ir-context-menu");menu.setAttribute("role","menu");
-  const add=(label,callback,enabled=true)=>{
-    if(!enabled)return;
-    const btn=node("button","ir-context-action",label);btn.type="button";
-    btn.addEventListener("click",()=>{menu.remove();safeOperation(callback);});menu.append(btn);
-  };
-  add("Use / Attack",()=>nativeUseSlotItem(app,root,item));
-  const vanilla=game.modules.get("dnd5e-combat")?.active ? game.modules.get("dnd5e-combat")?.api?.vanilla?.use : null;
-  add("Use without DAS",()=>vanilla(item),typeof vanilla==="function");
-  add("Inspect Item",()=>item.sheet?.render({force:true}));
-  const editable=canEditSlot(app,root,item);
-  if(slot) add("Unequip / Remove from Slot",()=>removeSlot(app,root,slot),editable);
-  else if(isEquippable(item)) add(item.system.equipped?"Unequip":"Equip",async()=>{
-    if(item.system.equipped) { await item.update({"system.equipped":false});refreshSheet(app,root); }
-    else {
-      const target=proposedSlot(item).find(k=>!resolveEquippedSlots(app.actor)[k]);
-      if(target)await equipIntoSlot(app,root,target,item);
-      else inform("all suggested slots are occupied; drag the item onto a slot to replace it.");
+/** Point an IR element at its Item, with the same rich tooltip shown by the native list. */
+function setNativeItem(app, el, item) {
+  if (item && el.dataset.itemId === item.id) return;
+  delete el.dataset.itemId;
+  delete el.dataset.tooltipHtml;
+  delete el.dataset.tooltipClass;
+  el.removeAttribute("aria-label");
+  if (!item) return;
+  el.removeAttribute("title");
+  el.dataset.itemId = item.id;
+  el.setAttribute("aria-label", item.name);
+  app._applyItemTooltips?.(el);
+}
+
+/**
+ * Open the D&D5e Item menu on grid cards, bag cards and equipment slots. This is the
+ * same binding D&D5e uses for Items shown outside its list, so options added by other
+ * modules through dnd5e.getItemContextOptions are kept.
+ */
+function bindNativeItemMenu(app, root) {
+  const Menu = dnd5e.applications.ContextMenu5e;
+  new Menu(root, ".ir-item-card[data-item-id], .ir-slot[data-item-id]", [], {
+    jQuery: false,
+    onOpen: element => {
+      ui.context.menuItems = [];
+      root.querySelector('.tab[data-tab="inventory"] .inventory-element')?._onOpenContextMenu(element);
+      // Expand unfolds a native list row, which does not exist for these elements.
+      ui.context.menuItems = ui.context.menuItems.filter(option => !EXPAND_LABELS.has(option.label));
     }
-  },editable);
-  if(requiredAttunement(item)) add(item.system.attuned?"End Attunement":"Confirm Attunement",async()=>{
-    const {value,max}=attunementCount(app.actor);
-    if(!item.system.attuned && value>=max)return inform(`attunement limit reached (${value}/${max}).`);
-    if(!item.system.attuned){
-      const ok=await foundry.applications.api.DialogV2.confirm({window:{title:"Confirm Attunement"},
-        content:`<p>Confirm that ${item.name.replaceAll("<","&lt;")} has completed attunement according to your game's rules?</p>`});
-      if(!ok)return;
-    }
-    await item.update({"system.attuned":!item.system.attuned});refreshSheet(app,root);
-  },editable);
-  const favId=foundry.utils.buildRelativeUuid(item,app.actor);
-  const isFav=app.actor.system.hasFavorite?.(favId);
-  add(isFav?"Remove Favorite":"Add Favorite",()=> isFav ? app.actor.system.removeFavorite(favId)
-    : app.actor.system.addFavorite({type:"item",id:favId}),editable && !!app.actor.system.addFavorite);
-  menu.style.left=`${Math.min(event.clientX,window.innerWidth-220)}px`;
-  menu.style.top=`${Math.min(event.clientY,window.innerHeight-280)}px`;
-  document.body.append(menu);
-  const close=e=>{if(!menu.contains(e.target)){menu.remove();document.removeEventListener("pointerdown",close,true);}};
-  document.addEventListener("pointerdown",close,true);
+  });
+  // The native "Equip" action only toggles a field. Route it through the slot logic
+  // so Weapon Sets, two-handed weapons and DAS stay consistent.
+  root.addEventListener("inventory", event => {
+    if (event.detail !== "equip") return;
+    const el = event.target.closest?.(".ir-item-card[data-item-id], .ir-slot[data-item-id]");
+    const item = el && app.actor.items.get(el.dataset.itemId);
+    if (!item || !isEquippable(item)) return;
+    event.preventDefault();
+    if (canEditSlot(app, root, item)) void toggleEquipped(app, root, item, el.dataset.slot);
+  });
+}
+const EXPAND_LABELS = new Set(["APPLICATION.ACTIONS.Expand", "APPLICATION.ACTIONS.Collapse"]);
+
+async function toggleEquipped(app, root, item, slotId) {
+  if (slotId && item.system.equipped) return removeSlot(app, root, slotId);
+  // A weapon stored in the inactive set is equipped by activating that set.
+  if (slotId) return switchWeaponSet(app, root, Number(slotId.split(":")[1]) - 1);
+  if (!item.system.equipped) {
+    const occupied = resolveEquippedSlots(app.actor);
+    const active = String(weaponSetState(app.actor).active + 1);
+    const free = proposedSlot(item).filter(slot => !occupied[slot])
+      .sort((a, b) => Number(b.endsWith(`:${active}`)) - Number(a.endsWith(`:${active}`)));
+    if (free.length) return equipIntoSlot(app, root, free[0], item);
+    if (isWeaponItem(item)) return inform("all Weapon Set slots are occupied; drag the item onto a slot to replace it.");
+  }
+  // No free visual slot: the Item can still be equipped natively and stays in the grid.
+  return safeOperation(async () => {
+    await item.update({ "system.equipped": !item.system.equipped });
+    refreshSheet(app, root);
+  });
+}
+/** Mirror the IR search into the native list search, which keeps its own filter. */
+function pushNativeSearch(inventory, value) {
+  const input = inventory?.querySelector("item-list-controls search > input");
+  if (!input || input.value === value) return;
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 function mountInventory(app,root,state) {
   if(!state)return;
@@ -1125,7 +1183,7 @@ function mountInventory(app,root,state) {
       if(!data || !canEditSlot(app,root,data.item))return;
       if(!data.item.system?.container && !data.extra.fromSlot)return;
       blockDrop(e);
-      if(data.fromDAS){const bar=dasFor(app.actor);if(bar)bar.dropped=true;}
+      keepDASSource(app,data);
       safeOperation(async()=>{
         if(data.extra.fromSlot){
           const removed=await removeSlot(app,root,data.extra.fromSlot);
@@ -1135,6 +1193,19 @@ function mountInventory(app,root,state) {
       },"could not move this item to the native inventory list.");
     },true);
   }
+  if(!inventory.dataset.irSearchSync){
+    inventory.dataset.irSearchSync="1";
+    const sync=()=>{
+      const input=inventory.querySelector("item-list-controls search > input");
+      const field=tab.querySelector(".ir-toolbar .ir-search");
+      if(state.mode!=="list" || !input || !field || field.value===input.value)return;
+      state.search=field.value=input.value;
+      renderGrid(app,root,tab,state);
+      renderBags(app,root,tab.querySelector(".ir-bag-sections"),state);
+    };
+    inventory.addEventListener("input",e=>{if(e.target.closest("item-list-controls"))sync();});
+    inventory.addEventListener("click",e=>{if(e.target.closest('item-list-controls [data-action="clear"]'))sync();});
+  }
   tab.classList.toggle("ir-grid-mode",state.mode==="grid");
   tab.classList.toggle("ir-list-mode",state.mode==="list");
   let toolbar=tab.querySelector(":scope > .ir-toolbar");
@@ -1143,6 +1214,7 @@ function mountInventory(app,root,state) {
     const controls=node("div","ir-toolbar-controls");
     const search=node("input","ir-search");search.type="search";search.placeholder=local("Search");search.value=state.search;
     search.addEventListener("input",()=>{state.search=search.value;renderGrid(app,root,tab,state);
+      if(state.mode==="list")pushNativeSearch(tab.querySelector(".inventory-element"),state.search);
       renderBags(app,root,tab.querySelector(".ir-bag-sections"),state);});
     const sort=node("select","ir-sort");
     for(const [value,label] of [["manual","SortManual"],["name","SortName"],["quantity","SortQuantity"],["rarity","SortRarity"],["weight","SortWeight"],["value","SortValue"]]){
@@ -1151,15 +1223,20 @@ function mountInventory(app,root,state) {
     sort.value=state.sort;
     sort.addEventListener("change",()=>{state.sort=sort.value;renderGrid(app,root,tab,state);
       renderBags(app,root,tab.querySelector(".ir-bag-sections"),state);});
-    const toggle=node("button","ir-mode-toggle",local("ListMode"));toggle.type="button";
+    const toggle=node("button","ir-mode-toggle");toggle.type="button";
+    // The toolbar is identical in both modes; the native list keeps its own sorting.
+    const showMode=()=>{
+      toggle.textContent=local(state.mode==="grid"?"ListMode":"GridMode");
+      sort.disabled=state.mode==="list";
+    };
     toggle.addEventListener("click",()=>{
       state.mode=state.mode==="grid"?"list":"grid";
       tab.classList.toggle("ir-grid-mode",state.mode==="grid");
       tab.classList.toggle("ir-list-mode",state.mode==="list");
-      toggle.textContent=local(state.mode==="grid"?"ListMode":"GridMode");
-      search.disabled=sort.disabled=state.mode==="list";
+      showMode();
+      if(state.mode==="list")pushNativeSearch(tab.querySelector(".inventory-element"),state.search);
     });
-    search.disabled=sort.disabled=state.mode==="list";
+    showMode();
     controls.append(search,sort,toggle);toolbar.append(controls);
   }
   tab.querySelector(":scope > .top")?.after(toolbar);
@@ -1219,7 +1296,8 @@ function mountInventory(app,root,state) {
   if(!capacity){capacity=node("div","ir-capacity-note");inventory.after(capacity);}
   const attr=attunementCount(app.actor);
   let att=tab.querySelector(":scope > .ir-attunement-counter");
-  if(!att){att=node("div","ir-attunement-counter");toolbar.before(att);}
+  if(!att)att=node("div","ir-attunement-counter");
+  toolbar.before(att); // every refresh: moving the toolbar must not leave the counter behind
   att.textContent=`✶ ATTUNEMENT ${attr.value} / ${attr.max}`;
   renderGrid(app,root,tab,state);
   renderBags(app,root,footer,state);
