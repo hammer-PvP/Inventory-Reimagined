@@ -1,18 +1,18 @@
-# Inventory Reimagined v0.2.3 — Release Candidate (RC)
+# Inventory Reimagined v0.2.3
 
-## Objetivo
+## Goal
 
-Estabilizar o arrastar e soltar de equipamentos e trocar menu e tooltip próprios pelos nativos, sem alterar o visual aprovado.
+Stabilize equipment drag and drop and replace the module's own menu and tooltip with the native ones, without changing the approved look.
 
-## Alterações
+## Changes
 
-- Soltar um item fora de um destino válido não faz nada: sem cópia e sem aumento de quantidade.
-- Itens não ficam mais presos no slot antigo. Fichas já afetadas se corrigem sozinhas.
-- Slots corporais só aceitam itens elegíveis.
-- Botão Native List/Grid, pesquisa e contador de Attunement ficam em posição fixa.
-- O mouse sobre a Armor Class mostra a decomposição nativa do valor.
-- Menu de contexto e tooltip são os do D&D5e; `Expand` aparece apenas na Native List.
+- Dropping an item outside a valid destination does nothing: no copy and no quantity increase.
+- Items no longer get stuck in their old slot. Sheets that were already affected correct themselves.
+- Body slots only accept eligible items.
+- The Native List/Grid button, search, and Attunement counter stay in a fixed position.
+- Hovering over Armor Class shows the native breakdown of the value.
+- The context menu and tooltip are the D&D5e ones; `Expand` appears only in the Native List.
 
-## Antes de instalar
+## Before installing
 
-Esta é uma Release Candidate. Faça backup do mundo e experimente primeiro numa cópia.
+Back up your world. Item copies created by the old bug are not deleted automatically: check your sheets and remove any that are left over.

@@ -1,68 +1,77 @@
-# Inventory Reimagined — Manual do GM e do Jogador
+# Inventory Reimagined — GM and Player Guide
 
-**Versão 0.2.3 — Release Candidate (RC)**  
-**Ambiente-alvo:** Foundry VTT **14.371** e D&D5e **6.1.2**.
+**Version 0.2.3**  
+**Target environment:** Foundry VTT **14.371** and D&D5e **6.1.2**.
 
-Uma apresentação alternativa para o **Character Panel** e a aba **Inventory** da ficha nativa de personagem do D&D5e. Não altera os arquivos do Game System nem substitui as abas Features, Spells, Details ou Effects. O Item continua sendo o mesmo documento do Actor.
+An alternative presentation for the **Character Panel** and the **Inventory** tab of the native D&D5e character sheet. It does not modify the game system's files, and it does not replace the Features, Spells, Details, or Effects tabs. Every Item remains the same document on the Actor.
 
-> **Status:** Release Candidate. Antes de ativar em campanhas, faça backup do mundo e experimente numa cópia.
+> Back up your world before installing or updating.
 
-## Configuração do GM
+## GM settings
 
-Em **Game Settings → Configure Settings → Module Settings**, ajuste as configurações do Inventory Reimagined:
+Go to **Game Settings → Configure Settings → Module Settings** and adjust the Inventory Reimagined options:
 
-| Opção | Padrão | Como usar |
+| Setting | Default | How to use it |
 |---|---:|---|
-| Enable inventory skin | Ativado (por cliente) | Exibe ou oculta a skin após recarregar/reabrir a ficha. |
-| Kg de capacidade por slot | 2 kg | Selecione o preset 1, 2, 5 ou Custom. É referência visual, não peso por Item. |
-| Custom kg por slot | 2 kg | Usado quando o preset Custom for selecionado. |
-| Células vazias de reserva | 10 | Define a margem de células extras; não é limite. |
+| Enable inventory skin (client) | On (per client) | Shows or hides the skin after you reload and reopen the sheet. |
+| Kg of carrying capacity per reference slot (GM) | 2 kg | Choose the 1, 2, or 5 kg preset, or Custom. This is a visual reference, not a weight per Item. |
+| Custom kg per reference slot (GM) | 2 kg | Used only when the Custom preset is selected. |
+| Spare empty cells (GM) | 10 | Sets how many extra empty cells are shown. It is not a limit. |
 
-O valor de slots é `floor(capacidade máxima do Actor em kg / kg por slot)`. A capacidade máxima vem do D&D5e; unidades imperiais são convertidas com a constante do sistema.
+The number of reference slots is `floor(Actor maximum capacity in kg / kg per slot)`. Maximum capacity comes from D&D5e; imperial units are converted using the system's own constant.
 
-## Instalação manual
+## Installation
 
-1. Baixe o arquivo **`inventory-reimagined.zip`** do Release **v0.2.3**.
-2. Extraia o conteúdo do ZIP dentro de `FoundryVTT/Data/modules/inventory-reimagined/`, resultando em `Data/modules/inventory-reimagined/module.json`.
-3. Reinicie o Foundry, abra **Game Settings → Manage Modules** e ative **Inventory Reimagined**.
-4. Use a ficha **nativa** de personagem do D&D5e 6.1.2. O módulo não altera outras fichas nem outras versões do sistema.
-5. Em **Module Settings**, a opção **Enable inventory skin** permite retornar ao layout original após recarregar a aplicação. Desativar o módulo não apaga ou migra itens.
+### From the manifest URL
 
-Depois da primeira publicação do release, o manifesto para instalação por URL será:
+1. On the Foundry setup screen, open **Add-on Modules → Install Module**.
+2. Paste this address into **Manifest URL** and click **Install**:
 
-`https://raw.githubusercontent.com/hammer-PvP/Inventory-Reimagined/main/module.json`
+   `https://raw.githubusercontent.com/hammer-PvP/Inventory-Reimagined/main/module.json`
 
-**Compatibilidade opcional:** DAS Core e DAS Combat UI. Não é necessário instalar nenhum deles para usar Inventory Reimagined.
+3. Open your world, go to **Game Settings → Manage Modules**, and enable **Inventory Reimagined**.
 
-## Verificação inicial para o GM
+### Manually
 
-Na **primeira ativação do módulo em cada mundo**, somente o GM recebe uma janela de verificação de equipamentos preexistentes. Revise armas, escudos, Weapon Sets e estados Equipped/Attuned, especialmente em mundos onde DAS e outras extensões já estavam em uso. Ao clicar **Entendi**, a confirmação é gravada nas configurações do mundo e **a janela não volta a aparecer**. Fechar a janela sem confirmar permite que o lembrete apareça em outra sessão.
+1. Download **`inventory-reimagined.zip`** from the [0.2.3 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/0.2.3).
+2. Extract its contents into `FoundryVTT/Data/modules/inventory-reimagined/`, so that the manifest is at `Data/modules/inventory-reimagined/module.json`.
+3. Restart Foundry, open **Game Settings → Manage Modules**, and enable **Inventory Reimagined**.
 
-**O aviso não executa migração, não desequipa, não encerra sintonia e não cria/exclui Items.** Se houver um escudo duplicado de antes, confira qual é o legítimo antes de excluir.
+Use the **native** D&D5e 6.1.2 character sheet. Other sheets and other versions of the system are not supported.
 
-## Proteção de drops de equipamentos
+To return to the original layout, turn off **Enable inventory skin** in **Module Settings** and reload. Disabling the module does not delete or migrate any items.
 
-Só destinos explícitos alteram um Item: slots do Paper Doll, Main Inventory, bolsas, ícones de contêiner, Favorites e a Native List. Soltar um item do personagem em qualquer outro ponto da ficha (retrato, espaço entre slots, sidebar, cabeçalho, barra de pesquisa) **não faz nada**. Itens físicos vindos de fora também não são criados quando soltos no Paper Doll, na sidebar ou no cabeçalho; solte-os no Main Inventory.
+**Optional compatibility:** DAS Core and DAS Combat UI. Neither is required to use Inventory Reimagined.
 
-O arraste usa o mesmo controlador do D&D5e, para que o sistema reconheça um movimento dentro do mesmo Actor em vez de uma cópia. Um diagnóstico continua sendo emitido no console se surgir um novo ID de Item durante uma troca de equipamento. Nenhum Item é removido automaticamente.
+## Initial review for the GM
+
+The **first time the module is activated in each world**, the GM (and only the GM) sees a window asking them to review existing equipment. Check weapons, shields, Weapon Sets, and Equipped/Attuned states, especially in worlds where DAS or other extensions were already in use. Clicking **Understood** saves the confirmation in the world settings and **the window does not appear again**. If you close the window without confirming, the reminder can appear in another session.
+
+**The notice does not run a migration, unequip anything, end attunement, or create or delete Items.** If a duplicate shield is left over from before, work out which one is legitimate before deleting the other.
+
+## Equipment drop protection
+
+Only explicit destinations change an Item: Paper Doll slots, the Main Inventory, bags, container icons, Favorites, and the Native List. Dropping one of the character's items anywhere else on the sheet (portrait, gaps between slots, sidebar, header, search bar) **does nothing**. Physical items from outside the sheet are also not created when dropped on the Paper Doll, sidebar, or header; drop them on the Main Inventory instead.
+
+Dragging uses the same controller as D&D5e, so the system recognizes a move within the same Actor rather than a copy. A diagnostic is still written to the console if a new Item ID appears during an equipment swap. No Item is ever removed automatically.
 
 ## Character Panel
 
-O cabeçalho original mantém o **nome do personagem, a classe, nível, XP e os controles nativos**, sem duplicá-los na sidebar. O módulo não altera a altura, a geometria, o grid ou a tipografia desse cabeçalho. Apenas a sidebar aproveita o espaço livre sob o nome/classe, recuando automaticamente quando o texto ocupar mais espaço. O campo de nome editável continua nativo.
+The original header keeps the **character name, class, level, XP, and native controls**, without duplicating them in the sidebar. The module does not change the header's height, geometry, grid, or typography. Only the sidebar uses the free space below the name and class, and it moves back automatically when that text needs more room. The editable name field remains native.
 
-A ordem da sidebar agora é **Paper Doll → Weapon Sets (ao pé do retrato) → resumo compacto Weapon Attack / Spellcasting → Character Details**. O retrato continua como fundo completo e os 20 slots preservam suas posições. Os dados originais de Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP e Hit Dice ficam em Character Details, **abaixo do Paper Doll**, usando os mesmos controles D&D5e (não são campos duplicados).
+The sidebar order is **Paper Doll → Weapon Sets (at the foot of the portrait) → compact Weapon Attack / Spellcasting summary → Character Details**. The portrait remains the full background, and the 20 slots keep their positions. The original Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP, and Hit Dice data appears in Character Details, **below the Paper Doll**, using the same D&D5e controls (these are not duplicated fields).
 
-### Três áreas e rolagem
+### Three regions and scrolling
 
-A janela tem **três regiões**: (1) cabeçalho nativo fixo, (2) sidebar Paper Doll/Combat/Character Details com scroll independente e fade no topo, e (3) conteúdo principal com scroll independente para Details, Inventory, Features e Spells. Os dois conteúdos rolam para baixo do cabeçalho sem pop-ups ou telas adicionais. O botão original **Collapse Sidebar** amplia a área principal sobre a lateral; a coluna lateral não sai para fora da janela. Ao expandir novamente, ela volta com a rolagem lateral preservada.
+The window has **three regions**: (1) the fixed native header, (2) the Paper Doll/Combat/Character Details sidebar, which scrolls independently and fades at the top, and (3) the main content, which scrolls independently for Details, Inventory, Features, and Spells. Both scrolling areas pass beneath the header, with no pop-ups or extra screens. The original **Collapse Sidebar** button expands the main area over the sidebar; the sidebar column does not move outside the window. When you expand it again, its scroll position is preserved.
 
-No Details, **Ability Scores, Skills e Saving Throws permanecem componentes nativos**. Os seis Ability Scores **ficam fixos no topo e com toda a superfície de clique nativa**, enquanto Skills e Saving Throws rolam por baixo deles. O Inventory Reimagined não desloca, recorta nem recria os Ability Scores. Os controles nativos do cabeçalho da janela (arrastar, fechar, editar, Toggle Controls e copiar UUID) permanecem acessíveis. As outras abas permanecem nativas (exceto Inventory, que tem nossa Grid e opção de Native List).
+On the Details tab, **Ability Scores, Skills, and Saving Throws remain native components**. The six Ability Scores **stay fixed at the top with their full native clickable area**, while Skills and Saving Throws scroll beneath them. Inventory Reimagined does not move, clip, or recreate the Ability Scores. The native window header controls (drag, close, edit, Toggle Controls, and copy UUID) remain accessible. The other tabs remain native, except Inventory, which offers the module's Grid and the Native List.
 
-Os slots inferiores não são removidos nem recortados; em janelas menores, role apenas a sidebar. Se o inventário estiver extenso, o jogador pode percorrer as Bags na área direita sem perder os slots de equipamento à esquerda.
+The lower slots are never removed or clipped; in smaller windows, just scroll the sidebar. With a long inventory, players can browse their Bags on the right without losing sight of the equipment slots on the left.
 
-As colunas contêm, na ordem:
+The columns contain, in order:
 
-| Esquerda | Direita |
+| Left | Right |
 |---|---|
 | Head | Hands |
 | Neck | Waist |
@@ -73,93 +82,93 @@ As colunas contêm, na ordem:
 | Clothes | Trinket 1 |
 | Wrists | Trinket 2 |
 
-Abaixo do retrato: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Os placeholders vazios são ícones **Foundry Core** em grayscale; a escolha A/B é fixa por personagem, sem configurações de placeholder. Uma mão reservada por arma Two-Handed mostra `2H`.
+Below the portrait: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Empty placeholders are grayscale **Foundry Core** icons; the A/B variant is fixed per character, and there are no placeholder settings. A hand reserved by a Two-Handed weapon shows `2H`.
 
-### Equipar e movimentar
+### Equipping and moving items
 
-- **Arraste** um Item do Main Inventory ou de uma bolsa para um slot corporal. Se ocupado, o item existente é desequipado, respeitando as permissões do documento. O novo Item mantém sua identidade.
-- **Arraste um Item de slot** de volta para a Main Inventory para desequipar, ou para outro slot para mover/trocar. Entre slots, o destino precisa ser elegível; numa troca, os dois itens precisam caber, senão nada muda.
-- **Elegibilidade:** o tipo do D&D5e decide primeiro (armaduras no peito, anéis nos slots de anel, armas e escudos nos Weapon Sets); depois vale o nome do item. Item não reconhecido pode ir em qualquer slot que não seja de arma.
-- **Botão direito** em slot ocupado: menu nativo do D&D5e. **Unequip** libera o slot. Numa arma do conjunto inativo, **Equip** ativa esse conjunto; para retirá-la do conjunto, arraste-a para a Grid.
-- Equipamentos representados nos slots deixam de ocupar um cartão duplicado na Grid; o **Native List** permanece completo.
-- A posição visual é salva nas flags do Inventory Reimagined. Esta associação visual **não cria** um novo Item nem altera a definição das propriedades do D&D5e.
+- **Drag** an Item from the Main Inventory or a bag onto a body slot. If the slot is occupied, the existing item is unequipped, subject to document permissions. The new Item keeps its identity.
+- **Drag an Item from a slot** back to the Main Inventory to unequip it, or to another slot to move or swap it. Between slots, the destination must be eligible; in a swap, both items must fit, otherwise nothing changes.
+- **Eligibility:** the D&D5e type decides first (armor on the chest, rings in ring slots, weapons and shields in Weapon Sets), then the item's name. An unrecognized item can go in any non-weapon slot.
+- **Right-click** an occupied slot to open the native D&D5e menu. **Unequip** frees the slot. On a weapon in the inactive set, **Equip** activates that set; to remove the weapon from the set, drag it to the Grid.
+- Equipment shown in the slots no longer takes up a duplicate card in the Grid; the **Native List** remains complete.
+- The visual position is saved in Inventory Reimagined flags. This visual association **does not create** a new Item or change how D&D5e defines its properties.
 
 ### Weapon Sets
 
-- Clique em **SET 1** ou **SET 2** abaixo das armas para selecionar qual conjunto está ativo.
-- Só o conjunto ativo é mecanicamente equipado. Escudos deixados no conjunto inativo devem ser desequipados, evitando bônus indevidos de AC.
-- Armas com propriedade `Two-Handed` obrigatória reservam a mão secundária. Armas `Versatile` podem coexistir com escudo. A escolha de modo/Activity da rolagem é responsabilidade do D&D5e ou DAS, conforme o ambiente; o módulo não edita os danos originais.
-- **Weapon Attack (metade esquerda):** mostra exclusivamente o bônus **Hit** e a fórmula de **Damage** da primeira Activity de ataque da arma do conjunto ativo, quando disponíveis. O nome completo fica no tooltip; clique no resumo para utilizar o fluxo nativo do item. Ao alternar Set 1/Set 2, o resumo se atualiza.
-- **Spellcasting (metade direita):** mostra **Spell Attack** e **Save DC** derivados das classes conjuradoras do Actor e, quando aplicável, dos atributos de magia nativos. Em multiclasse, o maior Attack e o maior DC podem ter origens distintas; o tooltip indica a origem. Sem fonte de conjuração, exibe traços em vez de inventar valores. Bônus situacionais de Activities individuais podem diferir do resumo.
+- Click **SET 1** or **SET 2** below the weapons to choose the active set.
+- Only the active set is mechanically equipped. Shields left in the inactive set should be unequipped, which prevents unintended AC bonuses.
+- Weapons with the mandatory `Two-Handed` property reserve the off hand. `Versatile` weapons can be used alongside a shield. Choosing the roll mode or Activity is up to D&D5e or DAS, depending on your setup; the module does not edit the original damage.
+- **Weapon Attack (left half):** shows only the **Hit** bonus and **Damage** formula of the first attack Activity of the weapon in the active set, when available. The full name is in the tooltip; click the summary to use the item's native workflow. Switching between Set 1 and Set 2 updates the summary.
+- **Spellcasting (right half):** shows the **Spell Attack** and **Save DC** derived from the Actor's spellcasting classes and, where applicable, its native spell attributes. For multiclass characters, the highest Attack and the highest DC may come from different sources; the tooltip identifies the source. Without a spellcasting source, it shows dashes instead of inventing values. Situational bonuses on individual Activities may differ from the summary.
 
-**Com DAS Combat UI 0.45.0 ativo:** o Inventory Reimagined lê os Weapon Sets do DAS. Quando sua barra está exibindo o mesmo Actor, usa `bar.setWeaponSlot` e `bar.selectWeaponSet`. **Se não houver token na Scene, não houver token selecionado ou a barra estiver em outro Actor**, o Inventory Reimagined utiliza um adaptador que importa, em tempo de execução, funções exportadas do próprio DAS e aplica a operação **ao Actor da ficha**. A identidade do Actor vem da ficha, nunca da seleção da Scene. O arraste originado na UI do DAS é reconhecido quando contém o payload esperado. O DAS não é copiado nem modificado.
+**With DAS Combat UI 0.45.0 active:** Inventory Reimagined reads the DAS Weapon Sets. When the DAS bar is showing the same Actor, it uses `bar.setWeaponSlot` and `bar.selectWeaponSet`. **If there is no token in the Scene, no token is selected, or the bar is showing another Actor**, Inventory Reimagined uses an adapter that imports functions exported by DAS itself at runtime and applies the operation **to the sheet's Actor**. The Actor always comes from the sheet, never from the Scene selection. Drags that start in the DAS UI are recognized when they carry the expected payload. DAS is neither copied nor modified.
 
-**Atenção:** o adaptador alternativo usa exports internos da versão específica **DAS Combat UI 0.45.0**, não uma API pública estável de mutação por Actor. Outros releases do Combat UI exigem revalidação e a integração pode recusar a operação caso o contrato mude.
+**Note:** the fallback adapter relies on internal exports of **DAS Combat UI 0.45.0** specifically, not on a stable public API for changing a given Actor. Other Combat UI releases need to be revalidated, and the integration may refuse the operation if those internals change.
 
-**Sem DAS:** dois conjuntos independentes armazenados pelo Inventory Reimagined e troca dos estados `system.equipped` usando operações normais dos documentos D&D5e. Em ambos os casos, itens de conjuntos inativos permanecem visíveis no painel.
+**Without DAS:** two independent sets are stored by Inventory Reimagined, and `system.equipped` states are switched through normal D&D5e document operations. In both cases, items in inactive sets remain visible in the panel.
 
-## Aba Inventory: Grid / Native List
+## Inventory tab: Grid / Native List
 
-Ordem visual: **carga e contêineres nativos → contador de Attunement → Search/Sort/alternância → Favorites → Main Inventory → Bags & Containers no rodapé**.
+Visual order: **encumbrance and native containers → Attunement counter → Search/Sort/view toggle → Favorites → Main Inventory → Bags & Containers at the bottom**.
 
-- **Grid:** inventário principal em blocos quadrados com imagem original, borda por raridade, quantidade, usos, estrela verde quando equipado e asterisco dourado quando sintonizado.
-- **Native List:** lista original do D&D5e, com colunas, ações, ataques e dados detalhados. Só muda a apresentação do **Main Inventory**. Favorites e Bags & Containers permanecem no mesmo local nos dois modos.
-- A barra **Search / Sort / alternância** é a mesma nos dois modos. Na Native List, a pesquisa da barra e a pesquisa nativa ficam sincronizadas, e o **Sort** da barra fica desativado porque a lista usa a ordenação nativa. Na Grid, os modos de Sort são **Manual**, Name, Quantity, Rarity, Weight e Value.
-- **Manual:** segure/arraste o Item até uma célula vazia ou ocupada. A posição é salva em flags; o documento não é recriado. Ao usar filtros, limpe a pesquisa antes de reorganizar.
-- A quantidade de **slots de referência** é calculada a partir da capacidade máxima de carga do Actor, com o padrão **2 kg / slot** e arredondamento **sempre para baixo**. O valor exibido é apenas um indicador visual (por exemplo, `55/60`), **não um limite de recebimento**: mesmo acima da referência, o jogador ainda pode adicionar itens. O peso total e Encumbrance continuam sendo calculados pelo D&D5e.
-- A Grid mostra **todos os itens existentes + 10 células vazias** por padrão, sem desenhar todos os slots de referência. Uma posição manual mais distante também permanece acessível.
-- Em **Game Settings → Configure Settings → Module Settings → Inventory Reimagined**, o GM pode selecionar **1, 2 ou 5 kg/slot** ou um valor **Custom**, além da margem de células vazias (**5–30**, padrão 10).
-- Força temporária, tamanho e outros efeitos que alterem a carga máxima do Actor são refletidos quando o Game System atualizar o valor derivado; nada é apagado ou movido pela mudança no contador.
-- A configuração legada de **1.000** é somente reserva técnica para compatibilidade/migração de inventários antigos; não aparece como capacidade do personagem nem como teto de itens.
+- **Grid:** the main inventory as square tiles with the original image, a rarity border, quantity, uses, a green star when equipped, and a golden asterisk when attuned.
+- **Native List:** the original D&D5e list, with its columns, actions, attacks, and detailed data. Only the **Main Inventory** presentation changes. Favorites and Bags & Containers stay in the same place in both modes.
+- The **Search / Sort / view toggle** bar is the same in both modes. In the Native List, the bar's search and the native search stay synchronized, and the bar's **Sort** is disabled because the list uses native sorting. In the Grid, the sort modes are **Manual**, Name, Quantity, Rarity, Weight, and Value.
+- **Manual:** drag an Item to an empty or occupied cell. The position is saved in flags; the document is not recreated. If you are filtering, clear the search before rearranging.
+- The number of **reference slots** is calculated from the Actor's maximum carrying capacity, at **2 kg / slot** by default and **always rounded down**. The value shown (for example, `55/60`) is only a visual indicator, **not a limit on what can be received**: players can still add items beyond it. Total weight and Encumbrance are still calculated by D&D5e.
+- By default the Grid shows **all existing items + 10 empty cells**, without drawing every reference slot. A manual position further away also remains accessible.
+- In **Game Settings → Configure Settings → Module Settings → Inventory Reimagined**, the GM can choose **1, 2, or 5 kg/slot** or a **Custom** value, as well as the number of spare empty cells (**5–30**, default 10).
+- Temporary Strength, size, and other effects that change the Actor's maximum capacity are reflected once the game system updates the derived value; a change in the counter never deletes or moves anything.
+- The legacy **1,000** setting is only a technical buffer for compatibility with and migration of older inventories. It is not shown as the character's capacity and does not cap the number of items.
 
 ## Favorites
 
-Favorites é a **barra original de atalhos** do D&D5e, reposicionada acima do Main Inventory. Ao soltar nela um Item da bolsa ou da Grid, o Item **continua no local original**: é adicionado somente um atalho nativo. Remover Favorite não apaga o Item. Favoritos já existentes de magias, recursos e Activities permanecem sob responsabilidade do sistema.
+Favorites is the **original D&D5e shortcut bar**, repositioned above the Main Inventory. When you drop an Item on it from a bag or the Grid, the Item **stays where it was**: only a native shortcut is added. Removing a Favorite does not delete the Item. Existing favorites for spells, resources, and Activities remain under the system's control.
 
 ## Bags & Containers
 
-Cada Item de tipo `container` ganha uma seção própria e expansível no rodapé. Não há limite novo de bolsas, equipá-las não altera a exibição e sua capacidade/peso/aninhamento continuam sob regras nativas.
+Each `container` Item gets its own expandable section at the bottom. There is no new limit on the number of bags, equipping them does not affect how they are displayed, and their capacity, weight, and nesting still follow the native rules.
 
-- **Da bolsa para Favorites:** cria atalho, sem retirar da bolsa.
-- **Da bolsa para Main Inventory:** altera a relação nativa `system.container`, mantendo o Item.
-- **Da bolsa para outro contêiner:** encaminha o movimento pela validação do documento, incluindo autorização para revelar conteúdo do destino.
-- **Da bolsa para slot do corpo:** equipa pelo fluxo da ficha, quando permitido.
-- **Clique:** usa o item/Activity nativa quando disponível, caso contrário abre seus detalhes.
-- **Botão direito:** menu nativo do D&D5e. **↗** abre a ficha nativa do contêiner.
-- **Clique no ícone de contêiner da área superior:** expande e localiza a **nossa Grid** correspondente no rodapé, em vez de abrir diretamente a lista nativa.
-- **Bolsa recolhida:** arrastar um Item para seu cabeçalho guarda-o nela, mesmo sem expandir a bolsa.
-- **Quiver por quantidade:** o medidor utiliza o valor atual de capacidade do documento (`system.computeCapacity()`); se o GM altera 20 para 40, a indicação acompanha essa mudança. Dez stacks de duas flechas são dez células visuais, mas vinte unidades para o contador.
-- **Contêiner por peso:** exibe os valores de peso fornecidos pelo sistema, sem converter peso automaticamente em quantidade de células.
-- **Contêiner por volume:** volume nominal é mostrado quando disponível; como o D&D5e não fornece volume individual confiável para todos os itens, o módulo **não inventa validação de volume**.
+- **From a bag to Favorites:** creates a shortcut without removing the Item from the bag.
+- **From a bag to the Main Inventory:** changes the native `system.container` relationship and keeps the Item.
+- **From a bag to another container:** passes the move through document validation, including permission to reveal the destination's contents.
+- **From a bag to a body slot:** equips the Item through the sheet's workflow, when allowed.
+- **Click:** uses the native item/Activity when available; otherwise opens its details.
+- **Right-click:** opens the native D&D5e menu. **↗** opens the container's native sheet.
+- **Clicking a container icon in the upper area:** expands and scrolls to its **Grid section** at the bottom instead of opening the native list directly.
+- **Collapsed bag:** dragging an Item onto its header stores the Item inside without expanding the bag.
+- **Quivers and other quantity-based containers:** the meter uses the document's current capacity (`system.computeCapacity()`); if the GM changes 20 to 40, the display follows. Ten stacks of two arrows are ten visual cells but count as twenty units.
+- **Weight-based containers:** show the weight values provided by the system, without automatically converting weight into a number of cells.
+- **Volume-based containers:** nominal volume is shown when available. Because D&D5e does not provide a reliable individual volume for every item, the module **does not make up its own volume validation**.
 
-Somente movimentos dentro do **mesmo Actor** são interceptados pela nova Grid. Drops externos (Item Piles, outra ficha, compêndio) usam o caminho nativo.
+The Grid only intercepts moves within the **same Actor**. External drops (Item Piles, another sheet, a compendium) follow the native path.
 
-## Attunement (Sintonia)
+## Attunement
 
-Nos cartões e slots: **✦ verde** no canto esquerdo = Equipped; **✶ dourado** no canto direito = Attuned. Essas marcações são independentes.
+On cards and slots: a **green ✦** on the left corner means Equipped; a **golden ✶** on the right corner means Attuned. The two markers are independent.
 
-O **contador ✶ Attunement atual/máximo** fica na parte superior da aba Inventory, derivado do Actor. Para sintonizar ou encerrar a sintonia, use a opção **Attune / Unattune** do menu nativo do Item; as regras são as do D&D5e. Equipar não sintoniza automaticamente. Desequipar não encerra automaticamente a sintonia.
+The **✶ Attunement current/maximum counter** is at the top of the Inventory tab and is derived from the Actor. To attune or end attunement, use **Attune / Unattune** in the Item's native menu; D&D5e rules apply. Equipping an item does not attune it automatically, and unequipping it does not end attunement automatically.
 
-## Menus, tooltips e Activities
+## Menus, tooltips, and Activities
 
-O botão direito em cartões da Grid, itens de bolsas e slots ocupados abre o **menu nativo do D&D5e**, incluindo as opções que outros módulos (como o DAS) adicionam a ele. A única opção retirada é **Expand**, que só existe na linha da Native List e continua disponível lá. O mouse sobre um item mostra o **tooltip nativo**. Clicar no item mantém o uso nativo; efeitos, rolagens e consumos pertencem ao Game System e aos módulos responsáveis.
+Right-clicking Grid cards, items in bags, or occupied slots opens the **native D&D5e menu**, including options added by other modules such as DAS. The only option removed is **Expand**, which applies only to Native List rows and is still available there. Hovering over an item shows the **native tooltip**. Clicking an item keeps its native use; effects, rolls, and consumption belong to the game system and the modules responsible for them.
 
-## Segurança e limites conhecidos
+## Safety and known limitations
 
-- Não instala nem modifica DAS, Item Piles ou D&D5e. Não aciona GM sockets nem atualizações privilegiadas para equipar outros Actors.
-- Não implementa esquema de comércio próprio, migrador nem restrição operacional por número de slots. A referência de 1.000 não é limite; não há overflow forçado por contagem visual.
-- A seleção de modo `Versatile` durante um ataque continua delegada à Activity/DAS. Não se aplica um modificador próprio de dano.
-- Itens aninhados são mostrados até cinco níveis, de acordo com o limite de profundidade de contêineres D&D5e.
-- O gesto usa drag-and-drop HTML5; o temporizador de clique prolongado de 300 ms permanece pendente.
-- Se um módulo externo impedir a escrita por hooks/permissões, a operação pode ser recusada; não se tenta contornar a proteção.
-- **Compatibilidade DAS 0.45.0:** o caminho sem Actor na barra depende das funções exportadas dessa versão específica. Com versões diferentes, a operação pode ser recusada por segurança; não se simula token nem se altera a instalação do DAS.
+- The module does not install or modify DAS, Item Piles, or D&D5e. It does not use GM sockets or privileged updates to equip other Actors.
+- It has no trading system or migrator of its own and does not restrict play by number of slots. The 1,000 reference is not a limit, and the visual count never forces an overflow.
+- Choosing the `Versatile` mode during an attack is still left to the Activity or DAS. The module does not apply its own damage modifier.
+- Nested items are shown up to five levels deep, matching the D&D5e container depth limit.
+- Dragging uses HTML5 drag and drop; a 300 ms long-press timer is not implemented yet.
+- If another module blocks a write through hooks or permissions, the operation may be refused. Inventory Reimagined does not try to bypass that protection.
+- **DAS 0.45.0 compatibility:** when the DAS bar is not showing the Actor, the integration depends on functions exported by that specific version. With other versions, the operation may be refused for safety; the module does not simulate a token or alter the DAS installation.
 
-## Ajuda para relatar bugs
+## Reporting bugs
 
-Informe build do Foundry, versão D&D5e, versões DAS Core/Combat UI e Item Piles, descrição do movimento (origem → destino), se o Actor tem permissão Owner, resultado esperado e log do F12. Refaça o teste num Actor de cópia para evitar alterar personagens de campanha.
+Open an issue at https://github.com/hammer-PvP/Inventory-Reimagined/issues and include your Foundry build, D&D5e version, DAS Core/Combat UI and Item Piles versions, a description of the move (source → destination), whether you have Owner permission on the Actor, the expected result, and the F12 console log. Reproduce the problem on a copy of the Actor so you do not alter campaign characters.
 
-## Créditos
+## Credits
 
-O módulo usa **referências por caminho** aos assets do Foundry Core, sem redistribuí-los. A Grid é uma interface original inspirada na organização visual do Vault do Item Piles; não copia código-fonte ou arte daquele módulo.
+The module uses **path references** to Foundry Core assets and does not redistribute them. The Grid is an original interface inspired by the visual layout of the Item Piles Vault; it does not copy source code or artwork from that module.
 
-Repositório: https://github.com/hammer-PvP/Inventory-Reimagined
+Repository: https://github.com/hammer-PvP/Inventory-Reimagined

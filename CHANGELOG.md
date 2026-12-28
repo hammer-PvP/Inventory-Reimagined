@@ -1,81 +1,78 @@
 # Changelog — Inventory Reimagined
 
-## v0.2.3 — Release Candidate (RC) — 2026-12-27
+## v0.2.3 — 2026-12-27
 
-- **Duplicação corrigida:** soltar um item da Grid, de uma bolsa ou de um slot fora de um destino válido não cria mais cópia nem aumenta a quantidade de consumíveis. O arraste passou a usar o controlador do D&D5e, e drops sem destino são cancelados em toda a ficha.
-- **Ícone de contêiner:** soltar um item da Grid no ícone da bolsa, no topo da aba, move o item em vez de copiá-lo.
-- **Item preso no slot antigo:** a posição anterior agora é apagada de fato ao mover ou desequipar. Fichas já afetadas voltam a mostrar o item no slot correto, sem migração. O mesmo ajuste limpa o escudo que continuava desenhado ao equipar arma de duas mãos sem DAS.
-- **Slots elegíveis:** slots corporais validam o item pelo tipo do D&D5e e, depois, pelo nome (palavra inteira). Trocas entre slots só acontecem quando os dois itens cabem.
-- **Barra do inventário:** o botão Native List/Grid fica no mesmo lugar e tamanho nos dois modos, com o texto correto após a ficha se redesenhar. A pesquisa funciona nos dois modos, sincronizada com a nativa.
-- **Contador de Attunement:** permanece acima da barra depois de atualizações da ficha.
-- **Tooltip de Armor Class:** o mouse sobre o escudo volta a mostrar a decomposição nativa do D&D5e (base, armadura, escudo, modificadores e total). O escudo era exibido, mas não recebia o mouse.
-- **Menu e tooltip nativos** em Grid, bolsas e slots. Removidos o menu e os títulos próprios. `Expand` é ocultado apenas fora da Native List.
+- **Duplication fixed:** dropping an item from the Grid, a bag, or a slot outside a valid destination no longer creates a copy or increases the quantity of consumables. Dragging now uses the D&D5e controller, and drops without a destination are cancelled across the whole sheet.
+- **Container icon:** dropping a Grid item on a bag's icon at the top of the tab moves the item instead of copying it.
+- **Item stuck in its old slot:** the previous position is now actually cleared when an item is moved or unequipped. Sheets that were already affected show the item in the correct slot again, with no migration. The same fix clears the shield that was still drawn after equipping a two-handed weapon without DAS.
+- **Eligible slots:** body slots validate the item by its D&D5e type and then by its name (whole words). Swaps between slots only happen when both items fit.
+- **Inventory bar:** the Native List/Grid button keeps the same place and size in both modes, with the correct label after the sheet redraws. Search works in both modes, synchronized with the native search.
+- **Attunement counter:** stays above the bar after sheet updates.
+- **Armor Class tooltip:** hovering over the shield shows the native D&D5e breakdown again (base, armor, shield, modifiers, and total). The shield was displayed but did not receive the pointer.
+- **Native menu and tooltip** in the Grid, bags, and slots. The module's own menu and titles were removed. `Expand` is hidden only outside the Native List.
 
 ## v0.2.2 — Release Candidate (RC) — 2026-12-22
 
-- **Correção localizada dos Ability Scores:** removida a sincronização introduzida na v0.2.1 que aplicava `translateY` e `clip-path` ao painel nativo de STR/DEX/CON/INT/WIS/CHA. Os seis atributos permanecem fixos e com sua superfície completa de clique; o conteúdo da aba Details continua rolando por baixo.
-- **Controle de camadas:** priorizado somente o `window-header` nativo sobre a sobreposição visual da ficha, restaurando os alvos de clique de Close Window, Edit, Toggle Controls e Copy UUID, além da área livre para arrastar a janela. A zona dos Ability Scores permanece sobre o conteúdo rolável sem bloquear outros pontos da ficha.
-- **Sem novas funcionalidades:** Paper Doll, os 20 slots, Weapon Sets, DAS opcional, Inventory Grid/Native List, Bags, Favorites, Attunement e as duas áreas de scroll foram preservados da v0.2.1.
-
+- **Targeted Ability Scores fix:** removed the synchronization introduced in v0.2.1 that applied `translateY` and `clip-path` to the native STR/DEX/CON/INT/WIS/CHA panel. The six abilities stay fixed with their full clickable area; the Details tab content still scrolls beneath them.
+- **Layer control:** only the native `window-header` is prioritized over the sheet's visual overlay, restoring the click targets for Close Window, Edit, Toggle Controls, and Copy UUID, as well as the free area used to drag the window. The Ability Scores area stays above the scrolling content without blocking other parts of the sheet.
+- **No new features:** the Paper Doll, 20 slots, Weapon Sets, optional DAS, Inventory Grid/Native List, Bags, Favorites, Attunement, and the two scrolling areas were preserved from v0.2.1.
 
 ## v0.2.1 — 2026-12-22
 
-- **Base de recuperação:** reconstruída diretamente sobre a fonte v0.1.5 fornecida pelo projeto. Mantidas as rotinas originais de inventário, Weapon Sets, DAS, Bags, Favorites, Attunement, drag-and-drop e verificações de integridade, sem importar o portal flutuante da v0.2.0.
-- **Layout de três regiões:** cabeçalho **nativo fixo**; sidebar **nativa no DOM** com rolagem própria e fade superior; conteúdo das abas com rolagem independente. Não há janela adicional nem cópia de Item ou componente.
-- **Collapse Sidebar:** o botão original do D&D5e continua usando `toggleSidebar`; quando recolhida, a região central expande sobre a sidebar, que deixa de exibir conteúdo, scrollbar e receber cliques. Ao reabrir, a posição de rolagem lateral é preservada.
-- **Paper Doll:** permanece no topo da sidebar, subindo somente dentro do espaço livre entre o texto do cabeçalho e a área inferior. Weapon Sets, resumo compacto de Weapon/Spellcasting e Character Details mantidos abaixo.
-- **Área central:** removidas as alterações globais de altura, grid e tipografia do cabeçalho feitas na v0.1.5. Ability Scores, Skills e Saving Throws mantêm os componentes nativos; os Ability Scores acompanham visualmente a rolagem da área central para não ficarem flutuando sobre ela.
+- **Recovery base:** rebuilt directly on the v0.1.5 source provided by the project. The original inventory, Weapon Sets, DAS, Bags, Favorites, Attunement, drag-and-drop, and integrity-check routines were kept, without importing the floating portal from v0.2.0.
+- **Three-region layout:** **fixed native** header; sidebar **native in the DOM** with its own scrolling and a top fade; tab content with independent scrolling. There is no additional window and no copy of any Item or component.
+- **Collapse Sidebar:** the original D&D5e button still uses `toggleSidebar`; when collapsed, the central region expands over the sidebar, which stops showing content and a scrollbar and stops receiving clicks. When it is reopened, the sidebar's scroll position is preserved.
+- **Paper Doll:** stays at the top of the sidebar, moving up only within the free space between the header text and the area below. Weapon Sets, the compact Weapon/Spellcasting summary, and Character Details remain underneath.
+- **Central area:** removed the global changes to header height, grid, and typography made in v0.1.5. Ability Scores, Skills, and Saving Throws keep their native components; the Ability Scores visually follow the central area's scrolling so they do not float over it.
 
 ## v0.1.5 — 2026-12-22
 
-- **Character Panel:** Paper Doll e os 20 slots no topo da sidebar, Weapon Sets na base do retrato, resumo de combate abaixo e Character Details (campos nativos) ao final, preservando a edição e as rolagens.
-- **Cabeçalho adaptável:** área superior nativa reduzida de forma responsiva e espaçamento nome → classe → Paper Doll, respeitando títulos extensos e multiclasses.
-- **Resumo de combate:** duas metades compactas: Hit/Damage da arma do conjunto ativo e maiores Spell Attack/Save DC derivados das fontes nativas disponíveis, com tooltips de origem; sem fórmulas inventadas.
-- **Aviso inicial para GM:** uma única confirmação por mundo recomendando revisar equipamentos e sintonias preexistentes; nenhuma atualização, exclusão ou limpeza automática dos Items.
-- **Proteção de integridade:** interceptação antecipada de drops destinados a slots de equipamento, bloqueio de operações de drop simultâneas idênticas e diagnóstico se um novo documento Item aparecer inesperadamente durante uma troca. Não elimina automaticamente documentos suspeitos.
+- **Character Panel:** Paper Doll and the 20 slots at the top of the sidebar, Weapon Sets at the base of the portrait, the combat summary below, and Character Details (native fields) at the end, preserving editing and rolls.
+- **Adaptive header:** native upper area reduced responsively, with name → class → Paper Doll spacing that respects long titles and multiclass characters.
+- **Combat summary:** two compact halves: Hit/Damage for the weapon in the active set, and the highest Spell Attack/Save DC derived from the available native sources, with source tooltips; no invented formulas.
+- **Initial GM notice:** a single confirmation per world recommending a review of existing equipment and attunements; no automatic update, deletion, or cleanup of Items.
+- **Integrity protection:** early interception of drops aimed at equipment slots, blocking of identical simultaneous drop operations, and a diagnostic if a new Item document unexpectedly appears during a swap. It does not automatically delete suspicious documents.
 
 ## v0.1.4 — 2026-12-22
 
-- **DAS sem token:** novo adaptador opcional por Actor para Weapon Sets. Equipar, substituir ou alternar conjuntos pelo Inventory Reimagined não exige token selecionado ou personagem ativo na barra do DAS Combat UI 0.45.0.
-- **Compatibilidade:** quando a barra DAS controla o mesmo Actor, mantém o fluxo da API pública; caso contrário, importa em tempo de execução as funções originais exportadas do DAS 0.45.0 para aplicar a mudança diretamente ao Actor da ficha, respeitando bloqueios.
-- **Integridade:** serialização de operações por Actor, checagem de propriedade, uso dos IDs dos Items existentes e tentativa de rollback do layout quando a atualização nativa falha. Nenhum Item é criado pelo adaptador.
-- **DAS opcional:** sem DAS, o controlador nativo do Inventory Reimagined permanece independente.
+- **DAS without a token:** new optional per-Actor adapter for Weapon Sets. Equipping, replacing, or switching sets through Inventory Reimagined does not require a selected token or an active character in the DAS Combat UI 0.45.0 bar.
+- **Compatibility:** when the DAS bar controls the same Actor, the public API flow is kept; otherwise, the original functions exported by DAS 0.45.0 are imported at runtime to apply the change directly to the sheet's Actor, respecting locks.
+- **Integrity:** operations serialized per Actor, ownership checks, use of existing Item IDs, and an attempted layout rollback when the native update fails. The adapter does not create any Item.
+- **Optional DAS:** without DAS, the native Inventory Reimagined controller remains independent.
 
-**Limitação:** integração testada especificamente com DAS Combat UI 0.45.0; a API interna não é contrato público estável.
+**Limitation:** integration tested specifically with DAS Combat UI 0.45.0; its internal API is not a stable public contract.
 
 ## v0.1.3 — 2026-12-22
 
-- **Main Inventory:** contador de slots de referência baseado na carga máxima nativa, proporção configurável (1/2/5 kg ou custom; 2 kg padrão), `Math.floor` e recálculo após mudanças do Actor; sem limitar recebimento de itens pelo número de células.
-- **Grid compacta:** itens existentes + margem configurável de células vazias (padrão 10), preservando posições manuais mais distantes; o antigo 1.000 fica como referência técnica legada, não capacidade normal.
-- **Bolsas:** drop no cabeçalho de contêiner recolhido, movimentação bolsa ↔ Main Inventory / Native List, continuação do Item original com `system.container` nativo e destino de Favoritos sem transferência.
-- **Navegação de contêineres:** clique no ícone da bolsa da área superior expande/localiza sua própria Grid; ficha nativa disponível pelo controle de detalhes.
-- **Quivers e capacidades especiais:** leitura do `computeCapacity()` nativo (quantidade de unidades, peso, capacidade nominal por volume) sem valor hardcoded; não inventa volume por Item.
-- **Weapon Sets:** ajustes de movimentação e dados de origem de drag provenientes do DAS; troca de Two-Handed com escudo, preservando a atualização nativa de `system.equipped` no modo sem DAS.
-- **Ordenação:** peso convertido para unidade configurada e valor monetário normalizado antes de comparar pilhas.
+- **Main Inventory:** reference slot counter based on native maximum capacity, configurable ratio (1/2/5 kg or custom; 2 kg by default), `Math.floor`, and recalculation after Actor changes; the number of cells does not limit receiving items.
+- **Compact Grid:** existing items + a configurable margin of empty cells (10 by default), preserving manual positions further away; the old 1,000 remains as a legacy technical reference, not as normal capacity.
+- **Bags:** drop on the header of a collapsed container, movement between bag ↔ Main Inventory / Native List, the original Item kept with native `system.container`, and Favorites as a destination without transferring the Item.
+- **Container navigation:** clicking a bag's icon in the upper area expands and locates its own Grid; the native sheet is available through the details control.
+- **Quivers and special capacities:** reads the native `computeCapacity()` (unit quantity, weight, nominal volume capacity) with no hardcoded value; does not invent a volume per Item.
+- **Weapon Sets:** adjustments to movement and to drag source data coming from DAS; swapping a Two-Handed weapon with a shield, preserving the native `system.equipped` update in the mode without DAS.
+- **Sorting:** weight converted to the configured unit and monetary value normalized before comparing stacks.
 
-**Limitação conhecida:** DAS Combat UI 0.45.0 não oferece API pública de escrita de Weapon Sets por Actor arbitrário; com outro Actor exibido na barra, a operação é recusada. Integração bidirecional sem depender da barra permanece pendente.
-
+**Known limitation:** DAS Combat UI 0.45.0 does not offer a public API for writing the Weapon Sets of an arbitrary Actor; with another Actor shown in the bar, the operation is refused. Two-way integration that does not depend on the bar is still pending.
 
 ## v0.1.2 — 2026-12-22
 
-- Character Panel: 20 slots aprovados, ícones visuais por Actor, quatro mãos na ordem espada/escudo, espada/escudo.
-- Equipamento por drop, substituição, arrastar para o Main Inventory, menu de contexto no slot, estados equipped e attuned.
-- Weapon Sets: controlador nativo autônomo quando DAS ausente; integração opcional com a API pública de DAS Combat UI quando o mesmo Actor está controlado. Conjuntos inativos permanecem visíveis.
-- Regra de Two-Handed obrigatória reserva mão secundária e desequipa o escudo substituído; Versatile pode coexistir com escudo.
-- Reorganização do inventário: Grid independente com ordenação global e células manuais persistentes, mais alternativa Native List original do D&D5e.
-- Favorites compacto nos dois modos e drop de Item direto das bolsas sem remover o documento.
-- Bags & Containers: cartões interativos compartilhados com a Grid, drag-and-drop nativo dentro do Actor, menu contextual e uso/inspeção.
-- Attunement: símbolo dourado, estrela equipped verde, contador derivado e ações de confirmação/encerramento no menu.
-- Resumo visual das Activities de ataque ativas (Hit/Damage quando disponíveis no Game System).
-- AC/Exhaustion/Death Saves: refinamento de disposição; bordas com ~25% mais intensidade de glow de raridade.
-- README refeito como manual para GM e jogador; manifesto pronto para release GitHub.
-
+- Character Panel: 20 approved slots, visual icons per Actor, four hands in the order sword/shield, sword/shield.
+- Equipping by drop, replacement, dragging to the Main Inventory, slot context menu, equipped and attuned states.
+- Weapon Sets: standalone native controller when DAS is absent; optional integration with the DAS Combat UI public API when the same Actor is controlled. Inactive sets remain visible.
+- The mandatory Two-Handed rule reserves the off hand and unequips the replaced shield; Versatile can coexist with a shield.
+- Inventory reorganization: independent Grid with global sorting and persistent manual cells, plus the original D&D5e Native List as an alternative.
+- Compact Favorites in both modes, and direct Item drops from bags without removing the document.
+- Bags & Containers: interactive cards shared with the Grid, native drag and drop within the Actor, context menu, and use/inspection.
+- Attunement: golden symbol, green equipped star, derived counter, and confirm/end actions in the menu.
+- Visual summary of active attack Activities (Hit/Damage when available in the game system).
+- AC/Exhaustion/Death Saves: layout refinement; borders with ~25% more rarity glow intensity.
+- README rewritten as a GM and player manual; manifest ready for a GitHub release.
 
 ## v0.1.1 — 2026-12-22
 
-- 20 slots de personagem e drag inicial sobre slot vazio com atualização nativa de `system.equipped`.
-- Character Details e indicadores reorganizados. Favorites compacto na Grid, Native List como fallback inicial.
+- 20 character slots and initial dragging onto an empty slot with a native `system.equipped` update.
+- Character Details and indicators reorganized. Compact Favorites in the Grid, with the Native List as the initial fallback.
 
 ## v0.1.0 — 2026-12-22
 
-- Primeira skin de integração, Character Panel e Inventory Grid com Bags & Containers em prévia visual.
+- First integration skin, Character Panel, and Inventory Grid with Bags & Containers as a visual preview.
