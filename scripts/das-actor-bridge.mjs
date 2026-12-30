@@ -1,16 +1,24 @@
 /**
- * Inventory Reimagined — DAS Combat UI 0.45.0 actor-scoped interoperability.
+ * Inventory Reimagined — DAS Combat UI actor-scoped interoperability.
  *
  * Runtime imports of DAS's ORIGINAL exported modules. No DAS code is vendored,
  * monkey-patched, or rewritten. The actor is always the sheet's Actor, never
  * canvas.tokens.controlled or a HUD-selected token.
  *
  * The exported pure factory permits tests with mocked DAS functions.
- * DAS 0.45.0 does not expose an actor-scoped mutator in its public API; these
- * exports are an explicitly version-pinned compatibility bridge.
+ * DAS does not expose an actor-scoped mutator in its public API, so this bridge
+ * uses internal exports. It never compares version numbers: any DAS release is
+ * accepted while those exports exist and still behave as expected (findProblems).
  */
 const DAS_ID = "darsh-dnd-ui";
-const SUPPORTED_DAS_VERSION = "0.45.0";
+/** Every DAS export used by this bridge. */
+const REQUIRED_EXPORTS = {
+  layout: ["normalize", "seedWeapons", "activeWeaponRefs", "equipView", "isWeaponSlot",
+    "summonedRefs", "moveWeapon", "setWeapon", "setActiveWeapons"],
+  forms: ["layoutHost", "readLayout", "writeLayout"],
+  items: ["isTwoHanded", "weaponsOf", "equipWeaponSet", "pairOf"],
+  spellWeapons: ["isSpellWeaponItem"]
+};
 let loaded = null;
 let loading = null;
 
@@ -23,9 +31,6 @@ function moduleURL(path) {
 export async function loadDASActorBridge() {
   const module = dasModule();
   if (!module?.active) return null;
-  if (module.version !== SUPPORTED_DAS_VERSION) {
-    throw new Error(`DAS Combat UI ${module.version} needs compatibility validation (supported: ${SUPPORTED_DAS_VERSION}).`);
-  }
   if (loaded) return loaded;
   if (!loading) {
     loading = Promise.all([
@@ -34,6 +39,10 @@ export async function loadDASActorBridge() {
       import(moduleURL("adapter/items.mjs")),
       import(moduleURL("adapter/spell-weapons.mjs"))
     ]).then(([layout, forms, items, spellWeapons]) => {
+      const problems = findProblems({ layout, forms, items, spellWeapons });
+      if (problems.length) {
+        throw new Error(`DAS Combat UI ${module.version} changed what this integration needs: ${problems.join(", ")}.`);
+      }
       loaded = createDASActorBridge({ layout, forms, items, spellWeapons });
       return loaded;
     }).catch(error => { loading = null; throw error; });
@@ -42,10 +51,47 @@ export async function loadDASActorBridge() {
 }
 
 export function cachedDASActorBridge() {
-  return dasModule()?.active && dasModule()?.version === SUPPORTED_DAS_VERSION ? loaded : null;
+  return dasModule()?.active ? loaded : null;
 }
 
-/** Provides the exact set algorithms used by DAS 0.45.0, scoped to one Actor. */
+/** What this bridge needs and DAS no longer provides. An empty list means compatible. */
+export function findProblems(modules) {
+  const missing = Object.entries(REQUIRED_EXPORTS).flatMap(([key, names]) =>
+    names.filter(name => typeof modules[key]?.[name] !== "function").map(name => `${key}.${name}`));
+  if (missing.length) return missing;
+  try { return checkLayoutRules(modules.layout); }
+  catch (error) { return [`weapon layout rules (${error.message})`]; }
+}
+
+/** Run the DAS layout rules on an in-memory layout. No document is read or written. */
+function checkLayoutRules(layout) {
+  const [sword, shield, great] = ["Item.irSword", "Item.irShield", "Item.irGreat"];
+  const twoHanded = ref => ref === great;
+  const single = () => false;
+  const problems = [];
+  const expect = (name, actual, expected) => {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) problems.push(name);
+  };
+  const place = (from, source, set, hand, ref) => layout.moveWeapon(from, source, set, hand, ref, twoHanded, single);
+  const pair = (from, set) => from.weapons.sets[set];
+
+  let current = layout.normalize(null);
+  current = place(current, null, 0, 0, sword).layout;
+  current = place(current, null, 0, 1, shield).layout;
+  expect("placing weapons", pair(current, 0), [sword, shield]);
+  current = place(current, null, 1, 0, great).layout;
+  expect("placing a two-handed weapon", pair(current, 1), [great, null]);
+  expect("weapons in hand", layout.activeWeaponRefs(current), [sword, shield]);
+  current = layout.setActiveWeapons(current, 1);
+  const view = layout.equipView(current);
+  expect("switching sets", [view.active, view.sets[view.active]], [1, [great, null]]);
+  const moved = place(current, { set: 1, hand: 0 }, 0, 0, great);
+  expect("moving a two-handed weapon", [moved.hand, pair(moved.layout, 0), pair(moved.layout, 1)], [0, [great, null], [null, null]]);
+  expect("clearing a slot", pair(layout.setWeapon(moved.layout, 0, 0, null), 0), [null, null]);
+  return problems;
+}
+
+/** Provides the exact set algorithms used by DAS, scoped to one Actor. */
 export function createDASActorBridge({ layout, forms, items, spellWeapons }) {
   const pending = new WeakMap();
   const refOf = item => item ? `Item.${item.id}` : null;

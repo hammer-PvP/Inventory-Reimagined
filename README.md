@@ -1,7 +1,7 @@
 # Inventory Reimagined — GM and Player Guide
 
-**Version 0.2.3**  
-**Target environment:** Foundry VTT **14.371** and D&D5e **6.1.2**.
+**Version 1.0.0**  
+**Verified with:** Foundry VTT **14.371** and D&D5e **6.1.2**. Newer D&D5e versions are accepted while they still provide what the module needs.
 
 An alternative presentation for the **Character Panel** and the **Inventory** tab of the native D&D5e character sheet. It does not modify the game system's files, and it does not replace the Features, Spells, Details, or Effects tabs. Every Item remains the same document on the Actor.
 
@@ -33,15 +33,19 @@ The number of reference slots is `floor(Actor maximum capacity in kg / kg per sl
 
 ### Manually
 
-1. Download **`inventory-reimagined.zip`** from the [0.2.3 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/0.2.3).
+1. Download **`inventory-reimagined.zip`** from the [1.0.0 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/1.0.0).
 2. Extract its contents into `FoundryVTT/Data/modules/inventory-reimagined/`, so that the manifest is at `Data/modules/inventory-reimagined/module.json`.
 3. Restart Foundry, open **Game Settings → Manage Modules**, and enable **Inventory Reimagined**.
 
-Use the **native** D&D5e 6.1.2 character sheet. Other sheets and other versions of the system are not supported.
+Use the **native** D&D5e character sheet (6.1.2 or later). Other sheets are not supported.
 
 To return to the original layout, turn off **Enable inventory skin** in **Module Settings** and reload. Disabling the module does not delete or migrate any items.
 
 **Optional compatibility:** DAS Core and DAS Combat UI. Neither is required to use Inventory Reimagined.
+
+## Languages
+
+The module is in **English** by default. When Foundry's language is set to **Português (Brasil)**, its settings, notices, tooltips, and inventory text appear in Brazilian Portuguese; the short labels on the Character Panel stay in English. Every other language falls back to English. The documentation is in English only.
 
 ## Initial review for the GM
 
@@ -101,9 +105,9 @@ Below the portrait: **Main Hand 1 / Off Hand 1 / Main Hand 2 / Off Hand 2**. Emp
 - **Weapon Attack (left half):** shows only the **Hit** bonus and **Damage** formula of the first attack Activity of the weapon in the active set, when available. The full name is in the tooltip; click the summary to use the item's native workflow. Switching between Set 1 and Set 2 updates the summary.
 - **Spellcasting (right half):** shows the **Spell Attack** and **Save DC** derived from the Actor's spellcasting classes and, where applicable, its native spell attributes. For multiclass characters, the highest Attack and the highest DC may come from different sources; the tooltip identifies the source. Without a spellcasting source, it shows dashes instead of inventing values. Situational bonuses on individual Activities may differ from the summary.
 
-**With DAS Combat UI 0.45.0 active:** Inventory Reimagined reads the DAS Weapon Sets. When the DAS bar is showing the same Actor, it uses `bar.setWeaponSlot` and `bar.selectWeaponSet`. **If there is no token in the Scene, no token is selected, or the bar is showing another Actor**, Inventory Reimagined uses an adapter that imports functions exported by DAS itself at runtime and applies the operation **to the sheet's Actor**. The Actor always comes from the sheet, never from the Scene selection. Drags that start in the DAS UI are recognized when they carry the expected payload. DAS is neither copied nor modified.
+**With DAS Combat UI active:** Inventory Reimagined reads the DAS Weapon Sets. When the DAS bar is showing the same Actor, it uses `bar.setWeaponSlot` and `bar.selectWeaponSet`. **If there is no token in the Scene, no token is selected, or the bar is showing another Actor**, Inventory Reimagined uses an adapter that imports functions exported by DAS itself at runtime and applies the operation **to the sheet's Actor**. The Actor always comes from the sheet, never from the Scene selection. Drags that start in the DAS UI are recognized when they carry the expected payload. DAS is neither copied nor modified.
 
-**Note:** the fallback adapter relies on internal exports of **DAS Combat UI 0.45.0** specifically, not on a stable public API for changing a given Actor. Other Combat UI releases need to be revalidated, and the integration may refuse the operation if those internals change.
+**Note:** the fallback adapter relies on internal exports of DAS Combat UI, not on a stable public API for changing a given Actor. It does not depend on the DAS version number: when it loads, it checks that the functions it needs exist and follow the expected weapon rules. If a DAS release changes them, the operation is refused and the browser console says what changed.
 
 **Without DAS:** two independent sets are stored by Inventory Reimagined, and `system.equipped` states are switched through normal D&D5e document operations. In both cases, items in inactive sets remain visible in the panel.
 
@@ -161,7 +165,7 @@ Right-clicking Grid cards, items in bags, or occupied slots opens the **native D
 - Nested items are shown up to five levels deep, matching the D&D5e container depth limit.
 - Dragging uses HTML5 drag and drop; a 300 ms long-press timer is not implemented yet.
 - If another module blocks a write through hooks or permissions, the operation may be refused. Inventory Reimagined does not try to bypass that protection.
-- **DAS 0.45.0 compatibility:** when the DAS bar is not showing the Actor, the integration depends on functions exported by that specific version. With other versions, the operation may be refused for safety; the module does not simulate a token or alter the DAS installation.
+- **DAS compatibility:** when the DAS bar is not showing the Actor, the integration depends on functions exported by DAS (checked with the code of 0.45.0 and 0.46.0). If a release removes or changes them, the operation is refused for safety; the module does not simulate a token or alter the DAS installation.
 
 ## Reporting bugs
 

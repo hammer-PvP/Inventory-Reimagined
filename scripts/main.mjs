@@ -1,6 +1,6 @@
 /**
- * Inventory Reimagined — v0.2.3 Release Candidate.
- * D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
+ * Inventory Reimagined — v1.0.0.
+ * Verified with D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
 import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot, allowedSlots } from "./inventory-rules.mjs";
@@ -24,7 +24,7 @@ const ALL_SLOTS = [...SLOT_COLUMNS.left, ...SLOT_COLUMNS.right, ...SLOT_COLUMNS.
 const EQUIPMENT_FLAG = "equipmentSlots";
 const RARITIES = { common: "#979ba0", uncommon: "#55a777", rare: "#488ccd", veryRare: "#9b6bca", legendary: "#dca35e", artifact: "#bd954d" };
 const rarityRank = { common: 0, uncommon: 1, rare: 2, veryRare: 3, legendary: 4, artifact: 5 };
-const local = key => game.i18n.localize(`IR.${key}`);
+const local = (key, data) => data ? game.i18n.format(`IR.${key}`, data) : game.i18n.localize(`IR.${key}`);
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "enabled", {
@@ -40,7 +40,7 @@ Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "kgPerSlotPreset", {
     name: "IR.KgPerSlotPreset", hint: "IR.KgPerSlotHint", scope: "world", config: true,
     type: String, default: "2", choices: {
-      "1": "1 kg / slot", "2": "2 kg / slot (default)", "5": "5 kg / slot", "custom": "Custom"
+      "1": "IR.KgPreset1", "2": "IR.KgPreset2", "5": "IR.KgPreset5", "custom": "IR.KgPresetCustom"
     }
   });
   game.settings.register(MODULE_ID, "customKgPerSlot", {
@@ -60,9 +60,10 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", async () => {
   if (game.system.id !== "dnd5e") return;
-  if (game.system.version !== "6.1.2") {
-    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} is untested; this version targets 6.1.2.`);
-    return; // fail closed on a system version not inspected
+  const missing = missingSystemFeatures();
+  if (missing.length) {
+    console.warn(`[${MODULE_ID}] D&D5e ${game.system.version} does not provide: ${missing.join(", ")}. The native sheet is left unchanged.`);
+    return;
   }
   try {
     const response = await fetch(`modules/${MODULE_ID}/data/placeholders.json`);
@@ -88,25 +89,26 @@ Hooks.once("ready", async () => {
   if (game.user?.isGM) void showFirstGMEquipmentReview();
 });
 
+/** Compatibility depends on what D&D5e provides, not on its version. isTarget() checks the sheet itself. */
+function missingSystemFeatures() {
+  const DragDrop = CONFIG.ux?.DragDrop;
+  return Object.entries({
+    "applications.ContextMenu5e": typeof globalThis.dnd5e?.applications?.ContextMenu5e === "function",
+    "DragDrop controller": typeof DragDrop?.prototype?._handleDragStart === "function"
+      && typeof DragDrop?.prototype?._handleDragEnd === "function",
+    "weightUnits.kg": !!CONFIG.DND5E?.weightUnits?.kg
+  }).filter(([, available]) => !available).map(([name]) => name);
+}
+
 // One-time GM notice. Never change existing Equipped/Attuned flags on activation.
 async function showFirstGMEquipmentReview() {
   if (game.settings.get(MODULE_ID, "initialEquipmentReviewAcknowledged")) return;
   const DialogV2 = foundry.applications?.api?.DialogV2;
   if (!DialogV2?.prompt) return;
-  const pt = game.i18n.lang?.toLowerCase().startsWith("pt");
-  const text = pt ? {
-    title: "Inventory Reimagined — Verificação inicial",
-    body: "<p>Antes de começar a utilizar o módulo, revise os equipamentos dos personagens, especialmente armas, escudos, Weapon Sets e os estados Equipped e Attuned.</p><p>Personagens previamente equipados podem precisar de uma conferência inicial ao coexistir com o D&D5e e outros módulos como o DAS.</p><p><strong>Nenhum equipamento ou sintonia será modificado automaticamente.</strong></p>",
-    ok: "Entendi"
-  } : {
-    title: "Inventory Reimagined — Initial Equipment Review",
-    body: "<p>Before using this module, review the characters’ existing equipment, especially weapons, shields, Weapon Sets, and Equipped/Attuned states.</p><p>Previously equipped characters may need an initial check when using D&D5e or other equipment modules such as DAS.</p><p><strong>No equipment or attunement will be changed automatically.</strong></p>",
-    ok: "Understood"
-  };
   try {
     const acknowledged = await DialogV2.prompt({
-      window: { title: text.title }, content: text.body,
-      ok: { label: text.ok, callback: () => true }, rejectClose: false
+      window: { title: local("ReviewTitle") }, content: local("ReviewBody"),
+      ok: { label: local("ReviewConfirm"), callback: () => true }, rejectClose: false
     });
     if (acknowledged === true && game.user?.isGM)
       await game.settings.set(MODULE_ID, "initialEquipmentReviewAcknowledged", true);
@@ -118,7 +120,7 @@ async function showFirstGMEquipmentReview() {
 // A single generic V2 hook avoids replacing the D&D5e sheet class or its PARTS.
 Hooks.on("renderApplicationV2", app => {
   if (!game.settings?.get || !game.settings.get(MODULE_ID, "enabled")) return;
-  if (game.system?.id !== "dnd5e" || game.system?.version !== "6.1.2") return;
+  if (game.system?.id !== "dnd5e" || missingSystemFeatures().length) return;
   requestAnimationFrame(() => {
     try { mount(app); }
     catch (error) { console.error(`[${MODULE_ID}] non-fatal sheet integration error`, error); }
@@ -291,10 +293,6 @@ function dasFor(actor) {
   const bar = rawDASBar();
   return bar?.actor?.uuid === actor.uuid && bar?.layout?.weapons ? bar : null;
 }
-function dasOtherActor(actor) {
-  const bar = rawDASBar();
-  return !!bar && bar.actor?.uuid !== actor.uuid;
-}
 function weaponRefToItem(actor, ref) {
   if (typeof ref !== "string" || !ref.startsWith("Item.")) return null;
   return actor.items.get(ref.split(".")[1]);
@@ -422,7 +420,7 @@ function parseDrop(event, actor) {
   };
 }
 function blockDrop(event) { event.preventDefault(); event.stopImmediatePropagation(); }
-async function safeOperation(action, msg="Action blocked by native validation or permissions") {
+async function safeOperation(action, msg=local("WarnBlocked")) {
   try { return await action(); }
   catch(error) { console.warn(`[${MODULE_ID}]`, error); inform(msg); return false; }
 }
@@ -453,16 +451,16 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
   const actor=app.actor;
   const set=Number(slotId.split(":")[1])-1;
   const hand=slotId.startsWith("offhand")?1:0;
-  if(item && !isWeaponItem(item))return inform("only weapons and shields belong to a Weapon Set.");
-  if(item && !canEditSlot(app,root,item))return inform("no permission to equip this Item.");
-  if(item && hand===1 && twoHanded(item))return inform("two-handed weapons need Main Hand.");
+  if(item && !isWeaponItem(item))return inform(local("WarnOnlyWeapons"));
+  if(item && !canEditSlot(app,root,item))return inform(local("WarnNoEquip"));
+  if(item && hand===1 && twoHanded(item))return inform(local("WarnTwoHandMain"));
   const ws=weaponSetState(actor);
   const main=ws.sets[set]?.[0];
   if(item && hand===1 && twoHanded(main) && main.id!==item.id)
-    return inform("two-handed weapon reserves the off hand.");
+    return inform(local("WarnTwoHandReserved"));
   if(sourceSlot===slotId)return;
   if(ws.das){
-    if(!ws.das.canArrange)return inform("DAS weapon sets are locked.");
+    if(!ws.das.canArrange)return inform(local("WarnDASLocked"));
     const from=sourceSlot && WEAPONS.includes(sourceSlot) ? {
       set:Number(sourceSlot.split(":")[1])-1,
       hand:sourceSlot.startsWith("offhand")?1:0
@@ -474,7 +472,7 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
       // The DAS API can refuse placements (2H, locks, summoned weapons)
       // without throwing. Never continue with native updates on a refusal.
       if(item && updated.sets[set]?.[hand]?.id!==item.id)
-        return inform("DAS rejected this weapon placement.");
+        return inform(local("WarnDASPlacement"));
       if(item?.system?.container) await item.update({"system.container":null});
       if(sourceSlot && !WEAPONS.includes(sourceSlot)){
         const saved=savedSlots(actor);
@@ -484,10 +482,10 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
       }
       refreshSheet(app,root);
       return true;
-    },"DAS rejected the weapon change.");
+    },local("WarnDASChange"));
   }
   if (game.modules.get("darsh-dnd-ui")?.active) {
-    // DAS 0.45.0 exports the same layout/move/equip routines used by its Bar.
+    // DAS exports the same layout/move/equip routines used by its Bar.
     // Invoke them on THIS sheet Actor, never on a selected canvas token.
     return safeOperation(async () => {
       const bridge = await loadDASActorBridge();
@@ -509,7 +507,7 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
       // The returned hand may differ when DAS automatically routes Off -> Main.
       refreshSheet(app, root);
       return !!result;
-    }, "Could not update this Actor's DAS Weapon Sets.");
+    }, local("WarnDASUpdate"));
   }
   return safeOperation(async()=>{
     const saved=savedSlots(actor);
@@ -517,7 +515,7 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
     if(sourceSlot && sourceSlot!==slotId){
       if(WEAPONS.includes(sourceSlot)){
         if(oldId && sourceSlot.startsWith("offhand") && twoHanded(actor.items.get(oldId)))
-          return inform("cannot move a two-handed weapon to Off Hand.");
+          return inform(local("WarnTwoHandMove"));
         if(oldId)saved[sourceSlot]=oldId;
         else delete saved[sourceSlot];
       }else{
@@ -538,8 +536,8 @@ async function setWeaponSlot(app, root, slotId, item, sourceSlot=null) {
     for(let i=1;i<=2;i++){
       const major=actor.items.get(saved[`mainhand:${i}`]);
       const minor=actor.items.get(saved[`offhand:${i}`]);
-      if(major && minor && twoHanded(major))return inform("a Two-Handed weapon cannot share a set with an off-hand item.");
-      if(minor && twoHanded(minor))return inform("a Two-Handed weapon cannot be stored in Off Hand.");
+      if(major && minor && twoHanded(major))return inform(local("WarnTwoHandShared"));
+      if(minor && twoHanded(minor))return inform(local("WarnTwoHandStored"));
     }
     // Update native state before saving purely visual references. D&D5e
     // remains the mechanical authority (including shield AC).
@@ -555,7 +553,7 @@ async function switchWeaponSet(app, root, next) {
   if(!canEditSlot(app,root))return;
   const ws=weaponSetState(actor);
   if(ws.das){
-    if(!ws.das.canEdit)return inform("DAS weapon set switching is locked.");
+    if(!ws.das.canEdit)return inform(local("WarnDASSwitchLocked"));
     return safeOperation(async()=>{await ws.das.selectWeaponSet(next);refreshSheet(app,root);return true;});
   }
   if (game.modules.get("darsh-dnd-ui")?.active) {
@@ -565,7 +563,7 @@ async function switchWeaponSet(app, root, next) {
       await bridge.switchTo(actor, next);
       refreshSheet(app, root);
       return true;
-    }, "Could not switch this Actor's DAS Weapon Set.");
+    }, local("WarnDASSwitch"));
   }
   return safeOperation(async()=>{
     const saved=savedSlots(actor);
@@ -576,16 +574,16 @@ async function switchWeaponSet(app, root, next) {
   });
 }
 async function equipIntoSlot(app, root, slotId, item, sourceSlot=null) {
-  if(!canEditSlot(app,root,item))return inform("no permission to equip this Item.");
-  if(!isEquippable(item))return inform("this Item has no native Equipped property.");
+  if(!canEditSlot(app,root,item))return inform(local("WarnNoEquip"));
+  if(!isEquippable(item))return inform(local("WarnNotEquippable"));
   if(WEAPONS.includes(slotId))return setWeaponSlot(app,root,slotId,item,sourceSlot);
-  if(!canPlace(item,slotId))return inform(`${item.name} does not fit this slot.`);
+  if(!canPlace(item,slotId))return inform(local("WarnNoFit", { name: item.name }));
   return safeOperation(async()=>{
     const actor=app.actor;
     const current=resolveEquippedSlots(actor)[slotId];
     const saved=savedSlots(actor);
     if(sourceSlot && current && !canPlace(current,sourceSlot))
-      return inform(`${current.name} does not fit the other slot, so the swap was cancelled.`);
+      return inform(local("WarnNoSwap", { name: current.name }));
     if(sourceSlot && sourceSlot!==slotId){
       if(current)saved[sourceSlot]=current.id;
       else delete saved[sourceSlot];
@@ -664,7 +662,7 @@ function refreshPaperdoll(app, root) {
     el.draggable = !!item;
     el.querySelectorAll(":scope > .ir-item-image, :scope > .ir-slot-indicator").forEach(n => n.remove());
     setNativeItem(app, el, item);
-    if (!item) { el.title = el.dataset.slot; continue; }
+    if (!item) { el.title = local(`Slot_${el.dataset.slot.replace(":", "")}`); continue; }
     const picture = node("img", "ir-item-image");
     picture.src = item.img; picture.alt = ""; picture.draggable = false; el.append(picture);
     el.style.setProperty("--ir-equipped-rarity", RARITIES[item.system?.rarity] ?? "#586474");
@@ -690,7 +688,7 @@ function renderWeaponStats(app, target, ws) {
   const item = current.find(i => i?.type === "weapon");
   if (!item) {
     target.disabled = true;
-    target.title = "No weapon in the active set";
+    target.title = local("NoWeapon");
     target.append(node("span", "ir-combat-empty", "—"));
     return;
   }
@@ -732,7 +730,7 @@ function renderSpellcastingStats(app, target) {
   const attackText = Number.isFinite(attack) ? `${attack >= 0 ? "+" : ""}${attack} Spell Attack` : "— Spell Attack";
   const dcText = Number.isFinite(dc) ? `Save DC ${dc}` : "Save DC —";
   target.replaceChildren(node("span", "ir-combat-hit", attackText), node("span", "ir-combat-damage", dcText));
-  target.title = [data?.attackSource && `Attack: ${data.attackSource}`, data?.saveSource && `Save DC: ${data.saveSource}`].filter(Boolean).join(" · ") || "No native spellcasting statistics";
+  target.title = [data?.attackSource && `Attack: ${data.attackSource}`, data?.saveSource && `Save DC: ${data.saveSource}`].filter(Boolean).join(" · ") || local("NoSpellStats");
 }
 function mountSidebar(app, root, state) {
   const card = root.querySelector(".sheet-body .sidebar .card");
@@ -759,7 +757,7 @@ function mountSidebar(app, root, state) {
   } else stats.append(death);
   vitals.append(stats);
   const paperdoll = node("div", "ir-paperdoll");
-  paperdoll.setAttribute("aria-label", "Equipment panel"); paperdoll.append(portrait);
+  paperdoll.setAttribute("aria-label", local("EquipmentPanel")); paperdoll.append(portrait);
   const layout = node("div", "ir-equipment-layout");
   for (const side of ["left", "right"]) {
     const column = node("div", `ir-slot-column ir-${side}`);
@@ -773,7 +771,7 @@ function mountSidebar(app, root, state) {
     const row = node("div", "ir-weapon-row");
     row.append(makeSlot(app, root, `mainhand:${i}`), makeSlot(app, root, `offhand:${i}`));
     const choose=node("button", "ir-switch-set", `SET ${i}`);
-    choose.type="button"; choose.title=`Switch to Weapon Set ${i}`;
+    choose.type="button"; choose.title=local("SwitchSet", { number: i });
     choose.addEventListener("click",event=>{event.stopPropagation();switchWeaponSet(app,root,i-1);});
     pair.append(row,choose);weapons.append(pair);
   }
@@ -828,9 +826,11 @@ function getVisualItems(app, container=null) {
   const actor=app.actor;
   const slots=resolveEquippedSlots(actor);
   const occupied = new Set(Object.values(slots).filter(Boolean).map(i=>i.id));
+  // Like the native list, an Item whose container no longer exists belongs to the main inventory.
+  const holderOf = item => actor.items.has(item.system?.container) ? item.system.container : null;
   return actor.items.filter(item => {
     if(!["weapon","equipment","consumable","loot","tool"].includes(item.type)) return false;
-    if((item.system?.container ?? null) !== container) return false;
+    if(holderOf(item) !== container) return false;
     if(container === null && occupied.has(item.id)) return false;
     return item.type !== "class" && item.type !== "subclass" && item.type !== "race" && item.type !== "background";
   });
@@ -897,16 +897,16 @@ function manualLayout(items, actor, containerId, requested) {
   return slots;
 }
 async function manualMove(app,item,state,containerId,index) {
-  if(!app.actor.isOwner || !item?.isOwner)return inform("no permission to move this item.");
-  if(state.search.trim()) return inform("clear the search before placing an item manually.");
+  if(!app.actor.isOwner || !item?.isOwner)return inform(local("WarnNoMove"));
+  if(state.search.trim()) return inform(local("WarnClearSearch"));
   const actor=app.actor;
   return safeOperation(async()=>{
     const previousContainer=item.system?.container??null;
     if(previousContainer !== (containerId??null)){
       if(containerId){
         const dest=actor.items.get(containerId);
-        if(!dest || dest.type!=="container")return inform("the destination is not a container.");
-        if(wouldNestContainerInItself(actor,item,containerId))return inform("a container cannot be placed inside itself.");
+        if(!dest || dest.type!=="container")return inform(local("WarnNotContainer"));
+        if(wouldNestContainerInItself(actor,item,containerId))return inform(local("WarnNested"));
         if(!(await dest.system.canDropContents()))return;
       }
       // Same embedded Item, same UUID. D&D5e and modules receive updateItem.
@@ -935,7 +935,7 @@ async function manualMove(app,item,state,containerId,index) {
     await actor.setFlag(MODULE_ID,"manualPositions",values);
     refreshSheet(app,rootOf(app));
     const sort= rootOf(app)?.querySelector('.ir-toolbar .ir-sort');if(sort)sort.value="manual";
-  },"could not move or reorder item.");
+  },local("WarnReorder"));
 }
 async function transferItem(app,root,data,state,containerId,index) {
   return safeOperation(async()=>{
@@ -947,7 +947,7 @@ async function transferItem(app,root,data,state,containerId,index) {
       }
     }
     await manualMove(app,data.item,state,containerId,index);
-  },"could not transfer item between inventories.");
+  },local("WarnTransfer"));
 }
 function gridDropSetup(app,root,grid,state,containerId) {
   grid.dataset.irContainer=containerId??"";
@@ -1004,7 +1004,7 @@ function renderGrid(app,root,tab,state) {
   gridDropSetup(app,root,fresh,state,null);
   const capacityNote=tab.querySelector(":scope > .ir-capacity-note");
   if(capacityNote){
-    capacityNote.textContent=`Visual slots: ${all.length} / ${ref ?? "—"} · ${emptyMargin()} spare · D&D5e controls encumbrance`;
+    capacityNote.textContent=local("CapacityNote", { used: all.length, total: ref ?? "—", spare: emptyMargin() });
     capacityNote.classList.toggle("ir-over-capacity",ref!==null && all.length>ref);
   }
 }
@@ -1030,15 +1030,15 @@ function renderBags(app,root,target,state) {
     const canView=!!bag.system?.canViewContents;
     const contents=canView ? actor.items.filter(i=>i.system?.container===bag.id) : [];
     const sum=contents.reduce((v,i)=>v+(Number(i.system?.quantity)||1),0);
-    const capacity=node("span","ir-bag-count", canView ? `${sum} units` : "Contents hidden");
+    const capacity=node("span","ir-bag-count", canView ? local("BagUnits", { count: sum }) : local("BagHidden"));
     header.append(capacity);
     const volume=bag.system?.capacity?.volume;
     const hasNativeWeight=Number(bag.system?.capacity?.weight?.value)>0;
     const hasNativeCount=Number(bag.system?.capacity?.count)>0;
     if(canView && !hasNativeWeight && !hasNativeCount && Number(volume?.value)>0){
       const unit=volume.units==="liter"?"L":volume.units==="cubicFoot"?"ft³":volume.units;
-      capacity.textContent=`Volume max ${volume.value} ${unit??""}`;
-      capacity.title="D&D5e 6.1.2 does not compute per-item volume; no volume limit is simulated.";
+      capacity.textContent=local("BagVolume", { value: volume.value, unit: unit ?? "" });
+      capacity.title=local("BagVolumeHint");
     }
     // D&D5e's computeCapacity uses contentsCount for quantity (all stack units),
     // contentsWeight for weight, and reports infinity when it cannot compute volume.
@@ -1047,12 +1047,12 @@ function renderBags(app,root,target,state) {
         if(!capacity.isConnected || !Number.isFinite(result?.max) ||
           (!hasNativeWeight && !hasNativeCount && Number(volume?.value)>0))return;
         capacity.textContent=`${result.value} / ${result.max} ${result.units??""}`;
-        capacity.title="D&D5e native container capacity";
+        capacity.title=local("BagCapacityHint");
         capacity.classList.toggle("ir-over-capacity", result.value > result.max);
       }).catch(err=>console.warn(`[${MODULE_ID}] Container capacity`,err));
     }
     const native=node("button","ir-bag-native-open","↗");native.type="button";
-    native.title="Open native container details";
+    native.title=local("BagOpenNative");
     native.addEventListener("click",e=>{e.stopPropagation();bag.sheet?.render({force:true});});
     const toggle=node("button","ir-bag-toggle","▾");toggle.type="button";
     const collapsed=state.collapsedBags.has(bag.id);
@@ -1089,7 +1089,7 @@ function renderBags(app,root,target,state) {
         card.dataset.irIndex=String(index);grid.append(card);
       }
       gridDropSetup(app,root,grid,state,bag.id);
-    }else grid.append(node("p","ir-empty-message","Contents are not identified for this user."));
+    }else grid.append(node("p","ir-empty-message",local("BagUnidentified")));
     section.append(grid);target.append(section);
     for(const nested of contents.filter(i=>i.type==="container"))renderContainer(nested,depth+1);
   };
@@ -1149,7 +1149,7 @@ async function toggleEquipped(app, root, item, slotId) {
     const free = proposedSlot(item).filter(slot => !occupied[slot])
       .sort((a, b) => Number(b.endsWith(`:${active}`)) - Number(a.endsWith(`:${active}`)));
     if (free.length) return equipIntoSlot(app, root, free[0], item);
-    if (isWeaponItem(item)) return inform("all Weapon Set slots are occupied; drag the item onto a slot to replace it.");
+    if (isWeaponItem(item)) return inform(local("WarnSetsFull"));
   }
   // No free visual slot: the Item can still be equipped natively and stays in the grid.
   return safeOperation(async () => {
@@ -1190,7 +1190,7 @@ function mountInventory(app,root,state) {
           if(removed===false)return;
         }
         await manualMove(app,data.item,state,null,0);
-      },"could not move this item to the native inventory list.");
+      },local("WarnNativeList"));
     },true);
   }
   if(!inventory.dataset.irSearchSync){

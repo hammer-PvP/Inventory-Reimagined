@@ -1,5 +1,15 @@
 # Changelog — Inventory Reimagined
 
+## v1.0.0 — 2026-12-30
+
+First stable release.
+
+- **Weapon swaps without a token:** work again with DAS Combat UI 0.46.0. The integration no longer requires an exact DAS version; it checks that the functions it needs exist and follow the expected weapon rules.
+- **D&D5e versions:** the module is no longer disabled by the system version number alone. It checks the features it uses and leaves the native sheet unchanged if one is missing.
+- **Missing items in the Grid:** an item whose container no longer exists now appears in the Main Inventory, as it already did in the Native List.
+- **Languages:** notices, tooltips, slot names, setting presets, and inventory text now follow Foundry's language. English is the default; Brazilian Portuguese is used when Foundry is set to it.
+- **Download link:** the manifest now points to the ZIP of its own version instead of the latest release.
+
 ## v0.2.3 — 2026-12-27
 
 - **Duplication fixed:** dropping an item from the Grid, a bag, or a slot outside a valid destination no longer creates a copy or increases the quantity of consumables. Dragging now uses the D&D5e controller, and drops without a destination are cancelled across the whole sheet.
