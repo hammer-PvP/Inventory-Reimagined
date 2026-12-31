@@ -83,6 +83,9 @@ export function connectTidySheet(core) {
     paperdoll.setAttribute("aria-label", local("EquipmentPanel"));
     paperdoll.append(node("div", "ir-tidy-portrait"), ...core.equipmentSlots(app, root));
     container.replaceChildren(paperdoll, core.combatStrip(app));
+    // Tidy calls sidebar tabs after the content callback, so a new panel has to be
+    // filled here: otherwise it stays empty until the next render.
+    mount(app);
   }
 
   function refreshPortrait(app, root) {
@@ -120,7 +123,7 @@ export function connectTidySheet(core) {
 
   function refresh(app, state) {
     const root = rootOf(app);
-    if (!root?.isConnected) return;
+    if (!root) return;
     state.withoutPanel = !root.querySelector(".ir-tidy-equipment > .ir-paperdoll");
     core.refreshPaperdoll(app, root);
     refreshPortrait(app, root);
