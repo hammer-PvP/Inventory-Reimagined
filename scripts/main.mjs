@@ -1,11 +1,12 @@
 /**
- * Inventory Reimagined — v1.0.0.
+ * Inventory Reimagined — v1.1.0.
  * Verified with D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
 import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSourceSlot, allowedSlots } from "./inventory-rules.mjs";
 import { loadDASActorBridge, cachedDASActorBridge } from "./das-actor-bridge.mjs";
 import { mountSplitLayout, releaseSplitLayout } from "./split-layout.mjs";
+import { connectTidySheet } from "./tidy-sheet.mjs";
 const MODULE_ID = "inventory-reimagined";
 const log = (...args) => console.info(`[${MODULE_ID}]`, ...args);
 const states = new WeakMap();
@@ -758,13 +759,20 @@ function mountSidebar(app, root, state) {
   vitals.append(stats);
   const paperdoll = node("div", "ir-paperdoll");
   paperdoll.setAttribute("aria-label", local("EquipmentPanel")); paperdoll.append(portrait);
+  paperdoll.append(...equipmentSlots(app, root)); card.append(paperdoll);
+  card.append(combatStrip(app), vitals);
+  refreshPaperdoll(app, root);
+  state.sidebar = card;
+}
+
+/** The body slot columns and the Weapon Sets, shared by the native and Tidy 5e sheets. */
+function equipmentSlots(app, root) {
   const layout = node("div", "ir-equipment-layout");
   for (const side of ["left", "right"]) {
     const column = node("div", `ir-slot-column ir-${side}`);
     for (const key of SLOT_COLUMNS[side]) column.append(makeSlot(app, root, key));
     layout.append(column);
   }
-  paperdoll.append(layout);
   const weapons = node("div", "ir-weapon-sets");
   for (let i=1;i<=2;i++) {
     const pair = node("div", "ir-weapon-pair"); pair.dataset.set=String(i);
@@ -775,7 +783,9 @@ function mountSidebar(app, root, state) {
     choose.addEventListener("click",event=>{event.stopPropagation();switchWeaponSet(app,root,i-1);});
     pair.append(row,choose);weapons.append(pair);
   }
-  paperdoll.append(weapons); card.append(paperdoll);
+  return [layout, weapons];
+}
+function combatStrip(app) {
   const combat = node("div", "ir-combat-strip");
   const weapon = node("button", "ir-combat-weapon");
   weapon.type = "button";
@@ -786,16 +796,16 @@ function mountSidebar(app, root, state) {
   });
   const spell = node("div", "ir-combat-spell");
   combat.append(weapon, spell);
-  card.append(combat, vitals);
-  refreshPaperdoll(app, root);
-  state.sidebar = card;
+  return combat;
 }
 
 function refreshSheet(app, root) {
   if (!root?.isConnected) return;
+  const state = states.get(app);
+  if (state?.refresh) return state.refresh(); // Tidy 5e sheet
   refreshPaperdoll(app, root);
   const tab=root.querySelector('.tab[data-tab="inventory"]');
-  if (tab) mountInventory(app, root, states.get(app));
+  if (tab) mountInventory(app, root, state);
 }
 
 // One item card implementation shared by Main Inventory and all containers.
@@ -831,7 +841,8 @@ function getVisualItems(app, container=null) {
   return actor.items.filter(item => {
     if(!["weapon","equipment","consumable","loot","tool"].includes(item.type)) return false;
     if(holderOf(item) !== container) return false;
-    if(container === null && occupied.has(item.id)) return false;
+    // Without the equipment panel (tab turned off in Tidy 5e), equipped Items stay in the grid.
+    if(container === null && occupied.has(item.id) && !states.get(app)?.withoutPanel) return false;
     return item.type !== "class" && item.type !== "subclass" && item.type !== "race" && item.type !== "background";
   });
 }
@@ -874,6 +885,12 @@ function sortFor(items, state, containerId, actor) {
   });
 }
 
+/** The search, plus the sheet's own filters where it has them (Tidy 5e). */
+const isNarrowed = state => !!state.search.trim() || !!state.filter;
+function matchesFilters(state, item) {
+  const query = state.search.toLocaleLowerCase().trim();
+  return (!query || item.name.toLocaleLowerCase().includes(query)) && (!state.filter || state.filter(item));
+}
 function manualLayout(items, actor, containerId, requested) {
   const flag=actor.getFlag(MODULE_ID,"manualPositions") ?? {};
   const saved=flag[containerId??"main"] ?? {};
@@ -898,7 +915,7 @@ function manualLayout(items, actor, containerId, requested) {
 }
 async function manualMove(app,item,state,containerId,index) {
   if(!app.actor.isOwner || !item?.isOwner)return inform(local("WarnNoMove"));
-  if(state.search.trim()) return inform(local("WarnClearSearch"));
+  if(isNarrowed(state)) return inform(local("WarnClearSearch"));
   const actor=app.actor;
   return safeOperation(async()=>{
     const previousContainer=item.system?.container??null;
@@ -980,8 +997,8 @@ function renderGrid(app,root,tab,state) {
   grid.replaceChildren();
   const all=getVisualItems(app);
   const ref=referenceCapacity(app.actor);
-  const query=state.search.toLocaleLowerCase().trim();
-  const filtered=all.filter(i=>!query||i.name.toLocaleLowerCase().includes(query));
+  const query=isNarrowed(state);
+  const filtered=all.filter(i=>matchesFilters(state,i));
   const sorted=sortFor(filtered,state,null,app.actor);
   const saved=app.actor.getFlag(MODULE_ID,"manualPositions")?.main ?? {};
   // Filtering must not alter the saved manual layout. Search presents a compact
@@ -1076,8 +1093,8 @@ function renderBags(app,root,target,state) {
     const grid=node("div","ir-bag-grid");
     if(canView){
       const items=contents.filter(i=>i.type!=="container");
-      const query=state.search.toLocaleLowerCase().trim();
-      const filtered=items.filter(i=>!query||i.name.toLocaleLowerCase().includes(query));
+      const query=isNarrowed(state);
+      const filtered=items.filter(i=>matchesFilters(state,i));
       const sorted=sortFor(filtered,state,bag.id,actor);
       const positions=actor.getFlag(MODULE_ID,"manualPositions")?.[bag.id]??{};
       const count=visibleCellCount(sorted,state.sort==="manual" && !query?positions:{},emptyMargin());
@@ -1107,7 +1124,11 @@ function setNativeItem(app, el, item) {
   el.removeAttribute("title");
   el.dataset.itemId = item.id;
   el.setAttribute("aria-label", item.name);
-  app._applyItemTooltips?.(el);
+  if (typeof app._applyItemTooltips === "function") return app._applyItemTooltips(el);
+  // Sheets that are not based on the D&D5e one: same markup, filled in by the D&D5e tooltip manager.
+  el.dataset.tooltipHtml = `<section class="loading" data-uuid="${item.uuid}"><i class="fas fa-spinner fa-spin-pulse" inert></i></section>`;
+  el.dataset.tooltipClass = "dnd5e2 dnd5e-tooltip item-tooltip document-tooltip";
+  el.dataset.tooltipDirection ??= "LEFT";
 }
 
 /**
@@ -1325,3 +1346,12 @@ Hooks.on("createItem",item=>refreshAffected(item.parent));
 Hooks.on("deleteItem",item=>refreshAffected(item.parent));
 Hooks.on("updateActor",actor=>refreshAffected(actor));
 Hooks.on("closeApplicationV2",app=>{ const root=rootOf(app); if(root)releaseSplitLayout(root); activeApps.delete(app); });
+
+// The Tidy 5e character sheet gets its own layout through Tidy's public API. The
+// equipment, Weapon Set, DAS and container rules above are the same for both sheets.
+connectTidySheet({
+  MODULE_ID, states, activeApps, local, node, rootOf, missingSystemFeatures, WEAPONS, PHYSICAL_TYPES,
+  equipmentSlots, combatStrip, refreshPaperdoll, renderGrid, renderBags, gridDropSetup,
+  getVisualItems, referenceCapacity, emptyMargin, parseDrop, readDragData, blockDrop,
+  keepDASSource, dropOnSlot, canEditSlot, isEquippable, toggleEquipped, removeSlot
+});

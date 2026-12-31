@@ -1,5 +1,11 @@
 # Changelog — Inventory Reimagined
 
+## v1.1.0 — 2026-12-31
+
+- **Tidy 5e Sheets:** characters that use the Tidy 5e character sheet now have an **Equipment** sidebar tab with the slots, Weapon Sets, and combat summary, and an icon grid in the Inventory tab with one section per container. The layout follows the Tidy theme and keeps Tidy's search, filters, encumbrance, attunement, currency, and item list.
+- **DAS on the Tidy sheet:** Weapon Sets use the same integration as on the native sheet.
+- **Native D&D5e sheet:** no changes.
+
 ## v1.0.0 — 2026-12-30
 
 First stable release.

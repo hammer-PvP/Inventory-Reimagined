@@ -87,6 +87,12 @@
     "BagVolumeHint": "D&D5e does not compute per-item volume; no volume limit is simulated.",
     "BagCapacityHint": "D&D5e native container capacity",
     "BagOpenNative": "Open native container details",
-    "BagUnidentified": "Contents are not identified for this user."
+    "BagUnidentified": "Contents are not identified for this user.",
+    "TidyEquipmentTab": "Equipment",
+    "TidyInventory": "Inventory",
+    "TidyList": "List",
+    "TidyGrid": "Grid",
+    "TidySort": "Sort the grid",
+    "TidySlots": "{used} / {total} slots"
   }
 }
