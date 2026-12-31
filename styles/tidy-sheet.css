@@ -8,7 +8,7 @@
 }
 
 /* ---------------------------------------------------------- Equipment panel */
-.tidy5e-sheet .ir-tidy-equipment { gap: 0; }
+.tidy5e-sheet.ir-tidy .sidebar .sidebar-tab-contents.ir-tidy-equipment { gap: 0; }
 .tidy5e-sheet .ir-tidy-equipment:not(.active) { display: none; }
 .tidy5e-sheet .ir-tidy-equipment .ir-paperdoll {
   position: relative; isolation: isolate; overflow: hidden;
