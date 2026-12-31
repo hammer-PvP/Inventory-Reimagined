@@ -1,0 +1,167 @@
+/* Inventory Reimagined — Tidy 5e character sheet.
+   Colors, fonts and radii come from Tidy's own variables, so the panel and the
+   grid follow the theme chosen for each sheet, light or dark. */
+.tidy5e-sheet.ir-tidy {
+  --ir-line: color-mix(in srgb, var(--t5e-color-gold) 55%, transparent);
+  --ir-empty: color-mix(in srgb, var(--t5e-component-card-default) 60%, transparent);
+  --ir-cell-line: color-mix(in srgb, var(--t5e-color-text-lightest) 35%, transparent);
+}
+
+/* ---------------------------------------------------------- Equipment panel */
+.tidy5e-sheet.ir-tidy .sidebar .sidebar-tab-contents.ir-tidy-equipment { gap: 0; }
+.tidy5e-sheet .ir-tidy-equipment:not(.active) { display: none; }
+.tidy5e-sheet .ir-tidy-equipment .ir-paperdoll {
+  position: relative; isolation: isolate; overflow: hidden;
+  flex: 0 0 30.3125rem; height: 30.3125rem;
+  border: 1px solid var(--ir-line); border-radius: 5px 5px 0 0;
+  /* The panel stays dark in both themes: slots are read over the picture. */
+  background: linear-gradient(0deg, #0c0a0e, color-mix(in oklch, var(--t5e-theme-color-darkest) 45%, #0c0a0e) 35%);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-paperdoll::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(7,10,14,.66), transparent 24%, transparent 76%, rgba(7,10,14,.66)),
+    linear-gradient(0deg, rgba(8,10,14,.88), transparent 28%);
+}
+.tidy5e-sheet .ir-tidy-portrait { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.tidy5e-sheet .ir-tidy-portrait > :is(img, video) {
+  width: 100%; height: 100%; object-fit: cover; object-position: center top; border: none; border-radius: 0;
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-equipment-layout {
+  position: absolute; inset: 18px 8px 76px; z-index: 2;
+  display: flex; justify-content: space-between; pointer-events: none;
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-slot-column { display: flex; flex-direction: column; gap: 5px; }
+.tidy5e-sheet .ir-tidy-equipment .ir-slot {
+  position: relative; box-sizing: border-box; width: 40px; height: 40px; overflow: hidden;
+  display: grid; place-items: center; pointer-events: auto; cursor: pointer; user-select: none;
+  background: rgba(12, 13, 18, .8); border: 1px solid var(--ir-line); border-radius: 4px;
+  box-shadow: inset 0 0 9px rgba(0,0,0,.65), 0 1px 4px rgba(0,0,0,.55);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-slot img { pointer-events: none; border: none; }
+.tidy5e-sheet .ir-tidy-equipment .ir-slot .ir-placeholder {
+  width: 35px; height: 35px; object-fit: cover; opacity: .45;
+  filter: grayscale(1) brightness(.8) contrast(.95);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-slot .ir-item-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tidy5e-sheet .ir-tidy-equipment .ir-slot.ir-occupied {
+  border-color: var(--ir-equipped-rarity, #586474);
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--ir-equipped-rarity, #586474) 35%, transparent), 0 0 4px rgba(0,0,0,.7);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-slot.ir-occupied > .ir-placeholder { display: none; }
+.tidy5e-sheet .ir-tidy-equipment .ir-slot.ir-inactive-weapon .ir-item-image { opacity: .55; }
+.tidy5e-sheet .ir-tidy-equipment .ir-slot.ir-two-handed-reserved:not(.ir-occupied)::after {
+  content: "2H"; position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(0,0,0,.55); color: #e3cf9f; font: 700 12px var(--t5e-font-family-default);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-weapon-sets {
+  position: absolute; inset: auto 8px 6px; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-weapon-pair { text-align: center; }
+.tidy5e-sheet .ir-tidy-equipment .ir-weapon-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 3px; }
+.tidy5e-sheet .ir-tidy-equipment .ir-weapon-row .ir-slot { width: 45px; height: 45px; }
+.tidy5e-sheet .ir-tidy-equipment .ir-weapon-row .ir-placeholder { width: 41px; height: 41px; }
+.tidy5e-sheet .ir-tidy-equipment .ir-switch-set {
+  width: auto; height: 16px; min-height: 16px; padding: 0 14px; border-radius: 3px;
+  border: 1px solid var(--ir-line); background: rgba(12, 13, 18, .85); color: #d9d5cd;
+  font: var(--t5e-font-label-small); line-height: 1; box-shadow: none;
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-active-set .ir-switch-set {
+  background: var(--t5e-theme-color-default); border-color: var(--t5e-theme-color-lighter); color: var(--t5e-theme-color-foreground);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-combat-strip {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding: 4px;
+  background: var(--t5e-component-card-default); border: 1px solid var(--ir-line); border-top: 0; border-radius: 0 0 5px 5px;
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-combat-strip > * {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px;
+  min-width: 0; min-height: 34px; height: auto; width: auto; margin: 0; padding: 2px 4px;
+  background: none; border: none; box-shadow: none; border-radius: 3px;
+  font: var(--t5e-font-label-medium); line-height: 1.15; text-align: center; color: var(--t5e-color-text-default);
+}
+.tidy5e-sheet .ir-tidy-equipment .ir-combat-weapon:hover:not(:disabled) { background: var(--t5e-component-field-background-hover); }
+.tidy5e-sheet .ir-tidy-equipment .ir-combat-strip span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tidy5e-sheet .ir-tidy-equipment .ir-combat-damage { color: var(--t5e-color-text-gold); }
+
+/* ---------------------------------------------------------- Inventory tab */
+/* Grid: Tidy's list stays mounted and hidden. List: ours is hidden. */
+.tidy5e-sheet.ir-tidy [data-ir-mode="grid"] > .tab-content > .tidy-table-container,
+.tidy5e-sheet.ir-tidy [data-ir-mode="grid"] > .action-bar > .button-with-options-wrapper:has(> [data-filter-method]),
+.tidy5e-sheet.ir-tidy [data-ir-mode="list"] > .tab-content > .ir-tidy-inventory,
+.tidy5e-sheet.ir-tidy [data-ir-mode="list"] > .action-bar > .ir-tidy-sort { display: none; }
+
+.tidy5e-sheet .ir-tidy-modes { flex: none; }
+.tidy5e-sheet .ir-tidy-modes > .button { gap: 5px; width: auto; }
+@container action-bar (width < 36rem) {
+  .tidy5e-sheet .ir-tidy-modes > .button > span { display: none; }
+}
+.tidy5e-sheet .ir-tidy-sort { position: relative; margin: 0; }
+.tidy5e-sheet .ir-tidy-sort > select {
+  position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; padding: 0; opacity: 0; cursor: pointer;
+}
+.tidy5e-sheet .ir-tidy-sort option { color: #111; background: #fff; }
+
+.tidy5e-sheet .ir-tidy-inventory { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.tidy5e-sheet .ir-tidy-inventory :is(.ir-main-grid, .ir-bag-grid) {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; border-radius: 4px;
+}
+.tidy5e-sheet .ir-tidy-inventory :is(.ir-item-card, .ir-empty-slot) {
+  position: relative; box-sizing: border-box; aspect-ratio: 1; min-width: 0; overflow: hidden; border-radius: 4px;
+}
+.tidy5e-sheet .ir-tidy-inventory .ir-empty-slot { border: 1px solid var(--ir-cell-line); background: var(--ir-empty); }
+.tidy5e-sheet .ir-tidy-inventory .ir-item-card {
+  border: 1px solid var(--ir-rarity, #586474); cursor: pointer;
+  background: radial-gradient(color-mix(in srgb, var(--ir-rarity, #586474) 45%, #23242b), #15161a);
+}
+.tidy5e-sheet .ir-tidy-inventory .ir-item-card:is(:hover, :focus-visible) {
+  outline: none; box-shadow: 0 0 6px var(--ir-rarity, #586474); filter: brightness(1.12);
+}
+.tidy5e-sheet .ir-tidy-inventory .ir-card-image { display: block; width: 100%; height: 100%; object-fit: cover; border: none; pointer-events: none; }
+.tidy5e-sheet.ir-tidy .ir-indicator {
+  position: absolute; pointer-events: none; line-height: 1; font: 700 11px/1 var(--t5e-font-family-default);
+  color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000;
+}
+.tidy5e-sheet.ir-tidy .ir-indicator:is(.ir-quantity, .ir-charges) { right: 2px; bottom: 2px; padding: 2px 3px; border-radius: 2px; background: rgba(0,0,0,.72); }
+.tidy5e-sheet.ir-tidy .ir-quantity ~ .ir-charges { right: auto; left: 2px; }
+.tidy5e-sheet.ir-tidy .ir-indicator.ir-equipped { right: 3px; top: 2px; color: #7fe08f; }
+.tidy5e-sheet.ir-tidy .ir-indicator:is(.ir-attuned, .ir-slot-attuned) { left: 3px; top: 2px; font-size: 13px; color: #f0c04c; }
+.tidy5e-sheet.ir-tidy .ir-drop-target { outline: 2px solid var(--t5e-theme-color-lighter); outline-offset: -1px; }
+
+/* Section bands, drawn like Tidy's table headers. */
+.tidy5e-sheet .ir-tidy-inventory :is(.ir-tidy-band, .ir-bag-header) {
+  --l-threshold: 0.623;
+  --ir-band-text: oklch(from var(--t5e-table-header-background-left) clamp(0, (l / var(--l-threshold) - 1) * -infinity, 1) 0 h);
+  display: flex; align-items: center; gap: 6px; min-height: var(--t5e-table-header-row-height); padding: 0 8px;
+  background: linear-gradient(to right, var(--t5e-table-header-background-left), var(--t5e-table-header-background-right));
+  border-radius: var(--t5e-size-halfx); box-shadow: 0 0 1px inset var(--t5e-table-header-border-color);
+  color: var(--ir-band-text); font: var(--t5e-font-label-medium); cursor: pointer;
+}
+.tidy5e-sheet .ir-tidy-inventory :is(.ir-tidy-title, .ir-bag-name) {
+  font-family: var(--t5e-font-family-title); font-size: var(--font-size-16); font-weight: 400; line-height: 1;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tidy5e-sheet .ir-tidy-inventory .ir-tidy-count { opacity: .75; }
+.tidy5e-sheet .ir-tidy-inventory :is(.ir-tidy-slots, .ir-bag-count) { margin-left: auto; white-space: nowrap; }
+.tidy5e-sheet .ir-tidy-inventory .ir-over-capacity { text-decoration: underline; }
+.tidy5e-sheet .ir-tidy-inventory .ir-tidy-chevron { width: 12px; font-size: 10px; color: inherit; transition: transform var(--t5e-transition-default); }
+.tidy5e-sheet .ir-tidy-inventory.ir-collapsed > .ir-tidy-band .ir-tidy-chevron,
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-section.ir-collapsed .ir-bag-toggle { transform: rotate(-90deg); }
+.tidy5e-sheet .ir-tidy-inventory.ir-collapsed > .ir-main-grid,
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-section.ir-collapsed > .ir-bag-grid { display: none; }
+
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-title,
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-status { display: none; }
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-sections { display: flex; flex-direction: column; gap: 9px; margin-top: 3px; }
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-section { display: flex; flex-direction: column; gap: 6px; }
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-thumb { flex: none; width: 18px; height: 18px; border: none; border-radius: 2px; object-fit: cover; }
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-header > button {
+  flex: none; width: 14px; min-width: 0; height: 18px; min-height: 0; padding: 0; border: none; background: none; box-shadow: none;
+  color: inherit; font-size: 13px; line-height: 1;
+}
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-header > .ir-bag-toggle { width: 12px; font-size: 0; }
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-toggle::before {
+  content: ""; display: block; width: 6px; height: 6px; margin: 0 auto;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+/* The arrow opens the band, as in Tidy's sections. The DOM order is shared with the native sheet. */
+.tidy5e-sheet .ir-tidy-inventory .ir-bag-toggle { order: -1; transition: transform var(--t5e-transition-default); }
+.tidy5e-sheet .ir-tidy-inventory .ir-empty-message { grid-column: 1 / -1; margin: 4px; color: var(--t5e-color-text-lighter); }

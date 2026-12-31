@@ -87,6 +87,12 @@
     "BagVolumeHint": "O D&D5e não calcula volume por item; nenhum limite de volume é simulado.",
     "BagCapacityHint": "Capacidade nativa do contêiner no D&D5e",
     "BagOpenNative": "Abrir detalhes nativos do contêiner",
-    "BagUnidentified": "O conteúdo não está identificado para este usuário."
+    "BagUnidentified": "O conteúdo não está identificado para este usuário.",
+    "TidyEquipmentTab": "Equipamento",
+    "TidyInventory": "Inventário",
+    "TidyList": "Lista",
+    "TidyGrid": "Grid",
+    "TidySort": "Ordenar o grid",
+    "TidySlots": "{used} / {total} espaços"
   }
 }

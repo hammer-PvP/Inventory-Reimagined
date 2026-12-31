@@ -1,8 +1,8 @@
 {
   "id": "inventory-reimagined",
   "title": "Inventory Reimagined",
-  "description": "D&D5e native-first paper doll, two independently scrolling sheet panes, Inventory Grid / Native List, native bags, visual slot reference and optional DAS integration.",
-  "version": "1.0.0",
+  "description": "D&D5e native-first paper doll, two independently scrolling sheet panes, Inventory Grid / Native List, native bags, visual slot reference and optional DAS and Tidy 5e Sheets integration.",
+  "version": "1.1.0",
   "authors": [
     {
       "name": "Hammer-PvP"
@@ -28,7 +28,8 @@
     "scripts/main.mjs"
   ],
   "styles": [
-    "styles/inventory-reimagined.css"
+    "styles/inventory-reimagined.css",
+    "styles/tidy-sheet.css"
   ],
   "languages": [
     {
@@ -45,5 +46,5 @@
   "readme": "README.md",
   "url": "https://github.com/hammer-PvP/Inventory-Reimagined",
   "manifest": "https://raw.githubusercontent.com/hammer-PvP/Inventory-Reimagined/main/module.json",
-  "download": "https://github.com/hammer-PvP/Inventory-Reimagined/releases/download/1.0.0/inventory-reimagined.zip"
+  "download": "https://github.com/hammer-PvP/Inventory-Reimagined/releases/download/1.1.0/inventory-reimagined.zip"
 }

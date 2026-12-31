@@ -1,6 +1,6 @@
 # Inventory Reimagined — GM and Player Guide
 
-**Version 1.0.0**  
+**Version 1.1.0**  
 **Verified with:** Foundry VTT **14.371** and D&D5e **6.1.2**. Newer D&D5e versions are accepted while they still provide what the module needs.
 
 An alternative presentation for the **Character Panel** and the **Inventory** tab of the native D&D5e character sheet. It does not modify the game system's files, and it does not replace the Features, Spells, Details, or Effects tabs. Every Item remains the same document on the Actor.
@@ -33,15 +33,28 @@ The number of reference slots is `floor(Actor maximum capacity in kg / kg per sl
 
 ### Manually
 
-1. Download **`inventory-reimagined.zip`** from the [1.0.0 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/1.0.0).
+1. Download **`inventory-reimagined.zip`** from the [1.1.0 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/1.1.0).
 2. Extract its contents into `FoundryVTT/Data/modules/inventory-reimagined/`, so that the manifest is at `Data/modules/inventory-reimagined/module.json`.
 3. Restart Foundry, open **Game Settings → Manage Modules**, and enable **Inventory Reimagined**.
 
-Use the **native** D&D5e character sheet (6.1.2 or later). Other sheets are not supported.
+Use the **native** D&D5e character sheet (6.1.2 or later) or the **Tidy 5e Sheets** character sheet (15.3.0 or later). Each character gets the layout of the sheet it is opened with. Other sheets are not supported.
 
 To return to the original layout, turn off **Enable inventory skin** in **Module Settings** and reload. Disabling the module does not delete or migrate any items.
 
-**Optional compatibility:** DAS Core and DAS Combat UI. Neither is required to use Inventory Reimagined.
+**Optional compatibility:** DAS Core, DAS Combat UI, and Tidy 5e Sheets. None of them is required to use Inventory Reimagined.
+
+## Tidy 5e Sheets
+
+Characters that use the Tidy 5e character sheet get the same equipment panel and grid, drawn with the colors of the Tidy theme in use. The rest of the Tidy sheet does not change.
+
+- **Equipment tab (sidebar):** the 20 slots over the character's portrait, both Weapon Sets, and the Weapon Attack / Spellcasting summary. It opens with the sheet the first time; choosing Favorites or Skills & Traits replaces it, and Tidy's own button collapses the sidebar. HP, Armor Class, and Death Saves stay in Tidy's header.
+- **Inventory tab:** a general **Inventory** section followed by one section per container. Click a section's title to collapse it. The **Grid / List** buttons in Tidy's bar switch between the grid and Tidy's own list.
+- **Kept from Tidy:** search, filters, encumbrance, attunement, currency, Favorites, pins, and the right-click menu. In the grid, the sort button offers the module's sort modes; in the list, it is Tidy's.
+- Slots, Weapon Sets, containers, and the DAS integration follow the same rules as on the native sheet, and the saved positions are shared by both.
+
+If the sidebar tabs of a world or character were already customized in Tidy, a new tab is not added automatically: turn on **Equipment** in Tidy's sidebar tab settings (the gear next to the tabs, with the sheet unlocked). While it is off, equipped items are shown in the grid.
+
+The integration uses Tidy's public API. If a future Tidy version stops providing what the module needs, the Tidy sheet is left unchanged and the browser console says what is missing.
 
 ## Languages
 
