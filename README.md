@@ -80,13 +80,24 @@ The sidebar order is **Paper Doll → Weapon Sets (at the foot of the portrait) 
 
 ### Portrait size
 
-Use an image of **900 × 1500 px (3:5, vertical)**, in WebP, PNG, or JPG. Larger images work as long as they keep the same proportion. Any other shape fills the panel from the top, and what does not fit is cropped.
+Use an image of **900 × 1500 px (3:5, vertical)**, in WebP, PNG, or JPG. Larger images work as long as they keep the same proportion. Any other shape fills the panel from the top, and what does not fit is cropped; use **Adjust image** below to choose what is shown.
 
 - Keep the face in the upper part and the character in the middle half of the width: the slots cover both sides, and the Weapon Sets cover the base.
 - The Tidy 5e sidebar is narrower and crops a little of each side of the same image.
 - `modules/inventory-reimagined/assets/portrait-template.png` is a transparent guide at this size. Place it as a layer over the artwork in an image editor, and hide it before exporting.
 
 A character that still has the default Foundry or D&D5e picture shows a **placeholder figure** at this size. Whoever can edit the character also sees the recommended size on it. The placeholder is display only and never changes the character's image or token. On the native sheet, in edit mode, click it to choose an image.
+
+### Adjust image
+
+Hover over the Paper Doll and click the **crop button** next to the right column. It is available to whoever can edit the character, once the character has an image of its own.
+
+- **Move:** drag the image, or use the arrow keys.
+- **Zoom:** scroll, use the slider, or press `+` and `-`. The maximum is 4×.
+- **Fit** shows the whole image; **Fill** returns to the default position.
+- **Save** keeps the position on the character, for every player and on both sheets. **Cancel** or `Esc` discards it.
+
+The slots stay faintly visible while you adjust, to show what they cover. Only the display changes: the image file, the character's image, and the token stay as they are. If the character gets another image, it starts in the default position. On the native sheet, the token picture shown with D&D5e's own Portrait / Token switch has a separate position.
 
 ### Three regions and scrolling
 

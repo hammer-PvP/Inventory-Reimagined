@@ -7,6 +7,7 @@ import { referenceSlots, visibleCellCount, wouldNestContainerInItself, dasSource
 import { loadDASActorBridge, cachedDASActorBridge } from "./das-actor-bridge.mjs";
 import { mountSplitLayout, releaseSplitLayout } from "./split-layout.mjs";
 import { connectTidySheet } from "./tidy-sheet.mjs";
+import { createPortraitFraming } from "./portrait-frame.mjs";
 const MODULE_ID = "inventory-reimagined";
 const log = (...args) => console.info(`[${MODULE_ID}]`, ...args);
 const states = new WeakMap();
@@ -654,7 +655,9 @@ function makeSlot(app, root, id) {
   });
   return wrapper;
 }
+const portraitFraming = createPortraitFraming({ MODULE_ID, local, node, canEdit: canEditSlot });
 function refreshPaperdoll(app, root) {
+  portraitFraming.refresh(app, root);
   const occupied = resolveEquippedSlots(app.actor);
   const ws = weaponSetState(app.actor);
   for (const el of root.querySelectorAll('.ir-paperdoll .ir-slot')) {
@@ -1368,7 +1371,7 @@ Hooks.on("updateItem",item=>refreshAffected(item.parent));
 Hooks.on("createItem",item=>refreshAffected(item.parent));
 Hooks.on("deleteItem",item=>refreshAffected(item.parent));
 Hooks.on("updateActor",actor=>refreshAffected(actor));
-Hooks.on("closeApplicationV2",app=>{ const root=rootOf(app); if(root)releaseSplitLayout(root); activeApps.delete(app); });
+Hooks.on("closeApplicationV2",app=>{ const root=rootOf(app); if(root)releaseSplitLayout(root); activeApps.delete(app); portraitFraming.forget(app); });
 
 // The Tidy 5e character sheet gets its own layout through Tidy's public API. The
 // equipment, Weapon Set, DAS and container rules above are the same for both sheets.

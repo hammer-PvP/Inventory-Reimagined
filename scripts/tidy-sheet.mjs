@@ -127,8 +127,8 @@ export function connectTidySheet(core) {
     const root = rootOf(app);
     if (!root) return;
     state.withoutPanel = !root.querySelector(".ir-tidy-equipment > .ir-paperdoll");
-    core.refreshPaperdoll(app, root);
     refreshPortrait(app, root);
+    core.refreshPaperdoll(app, root);
     const tab = inventoryTab(root);
     if (tab) mountInventory(app, root, tab, state);
     // Tidy opens its own Item menu on any element marked this way.
