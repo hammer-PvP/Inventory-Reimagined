@@ -1,5 +1,11 @@
 # Changelog — Inventory Reimagined
 
+## v1.2.0 — 2027-01-02
+
+- **Portrait placeholder:** a character that still has the default Foundry or D&D5e picture now shows an adventurer figure in the Paper Doll, drawn at the size of the panel, on both the native and the Tidy 5e sheets. It is display only: the character's image and token are not changed, and it disappears as soon as an image is chosen.
+- **Adjust image:** the button that appears over the picture in the Paper Doll opens an adjustment mode to zoom, move, and fit an image of any size or shape. The position is saved per character and seen by everyone. The image file, the character's image, and the token are not changed.
+- **Image size for GMs:** while the placeholder is shown, whoever can edit the character also sees the recommended size, **900 × 1500 px (3:5)**. The module includes `assets/portrait-template.png`, a guide with the areas covered by the slots.
+
 ## v1.1.0 — 2026-12-31
 
 - **Tidy 5e Sheets:** characters that use the Tidy 5e character sheet now have an **Equipment** sidebar tab with the slots, Weapon Sets, and combat summary, and an icon grid in the Inventory tab with one section per container. The layout follows the Tidy theme and keeps Tidy's search, filters, encumbrance, attunement, currency, and item list.
