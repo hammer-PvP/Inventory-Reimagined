@@ -1,6 +1,6 @@
 # Inventory Reimagined — GM and Player Guide
 
-**Version 1.1.0**  
+**Version 1.2.0**  
 **Verified with:** Foundry VTT **14.371** and D&D5e **6.1.2**. Newer D&D5e versions are accepted while they still provide what the module needs.
 
 An alternative presentation for the **Character Panel** and the **Inventory** tab of the native D&D5e character sheet. It does not modify the game system's files, and it does not replace the Features, Spells, Details, or Effects tabs. Every Item remains the same document on the Actor.
@@ -33,7 +33,7 @@ The number of reference slots is `floor(Actor maximum capacity in kg / kg per sl
 
 ### Manually
 
-1. Download **`inventory-reimagined.zip`** from the [1.1.0 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/1.1.0).
+1. Download **`inventory-reimagined.zip`** from the [1.2.0 release](https://github.com/hammer-PvP/Inventory-Reimagined/releases/tag/1.2.0).
 2. Extract its contents into `FoundryVTT/Data/modules/inventory-reimagined/`, so that the manifest is at `Data/modules/inventory-reimagined/module.json`.
 3. Restart Foundry, open **Game Settings → Manage Modules**, and enable **Inventory Reimagined**.
 
@@ -77,6 +77,16 @@ Dragging uses the same controller as D&D5e, so the system recognizes a move with
 The original header keeps the **character name, class, level, XP, and native controls**, without duplicating them in the sidebar. The module does not change the header's height, geometry, grid, or typography. Only the sidebar uses the free space below the name and class, and it moves back automatically when that text needs more room. The editable name field remains native.
 
 The sidebar order is **Paper Doll → Weapon Sets (at the foot of the portrait) → compact Weapon Attack / Spellcasting summary → Character Details**. The portrait remains the full background, and the 20 slots keep their positions. The original Initiative, Speed, Proficiency, Armor Class, Exhaustion, Death Saves, HP, Temporary HP, and Hit Dice data appears in Character Details, **below the Paper Doll**, using the same D&D5e controls (these are not duplicated fields).
+
+### Portrait size
+
+Use an image of **900 × 1500 px (3:5, vertical)**, in WebP, PNG, or JPG. Larger images work as long as they keep the same proportion. Any other shape fills the panel from the top, and what does not fit is cropped.
+
+- Keep the face in the upper part and the character in the middle half of the width: the slots cover both sides, and the Weapon Sets cover the base.
+- The Tidy 5e sidebar is narrower and crops a little of each side of the same image.
+- `modules/inventory-reimagined/assets/portrait-template.png` is a transparent guide at this size. Place it as a layer over the artwork in an image editor, and hide it before exporting.
+
+A character that still has the default Foundry or D&D5e picture shows a **placeholder figure** at this size. Whoever can edit the character also sees the recommended size on it. The placeholder is display only and never changes the character's image or token. On the native sheet, in edit mode, click it to choose an image.
 
 ### Three regions and scrolling
 

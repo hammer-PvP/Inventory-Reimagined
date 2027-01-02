@@ -90,8 +90,10 @@ export function connectTidySheet(core) {
 
   function refreshPortrait(app, root) {
     const holder = root.querySelector(".ir-tidy-portrait");
-    const src = app.actor.img;
-    if (!holder || holder.dataset.src === src) return;
+    if (!holder) return;
+    const isDefault = core.markDefaultPortrait(app.actor, holder.parentElement, app.actor.img);
+    const src = isDefault ? core.PORTRAIT_PLACEHOLDER : app.actor.img;
+    if (holder.dataset.src === src) return;
     holder.dataset.src = src;
     const video = foundry.helpers?.media?.VideoHelper?.hasVideoExtension?.(src);
     const media = node(video ? "video" : "img");

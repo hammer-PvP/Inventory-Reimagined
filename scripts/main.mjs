@@ -1,5 +1,5 @@
 /**
- * Inventory Reimagined — v1.1.0.
+ * Inventory Reimagined — v1.2.0.
  * Verified with D&D5e 6.1.2 / Foundry VTT 14.371. No third-party code is bundled.
  * Actor and embedded Item documents remain the source of truth.
  */
@@ -23,6 +23,8 @@ const SLOT_COLUMNS = {
 };
 const ALL_SLOTS = [...SLOT_COLUMNS.left, ...SLOT_COLUMNS.right, ...SLOT_COLUMNS.weapons];
 const EQUIPMENT_FLAG = "equipmentSlots";
+const PORTRAIT_PLACEHOLDER = `modules/${MODULE_ID}/assets/portrait-placeholder.webp`;
+const PORTRAIT_SIZE = "900 × 1500 px (3:5)";
 const RARITIES = { common: "#979ba0", uncommon: "#55a777", rare: "#488ccd", veryRare: "#9b6bca", legendary: "#dca35e", artifact: "#bd954d" };
 const rarityRank = { common: 0, uncommon: 1, rare: 2, veryRare: 3, legendary: 4, artifact: 5 };
 const local = (key, data) => data ? game.i18n.format(`IR.${key}`, data) : game.i18n.localize(`IR.${key}`);
@@ -733,6 +735,24 @@ function renderSpellcastingStats(app, target) {
   target.replaceChildren(node("span", "ir-combat-hit", attackText), node("span", "ir-combat-damage", dcText));
   target.title = [data?.attackSource && `Attack: ${data.attackSource}`, data?.saveSource && `Save DC: ${data.saveSource}`].filter(Boolean).join(" · ") || local("NoSpellStats");
 }
+/** True while the picture shown is still the one Foundry or D&D5e gives every new character. */
+function isDefaultPortrait(actor, src) {
+  if (!src) return true;
+  const path = String(src).split("?")[0].replace(/^\/+/, "");
+  const defaults = [CONFIG.DND5E?.defaultArtwork?.Actor?.[actor.type], actor.constructor?.DEFAULT_ICON, "icons/svg/mystery-man.svg"];
+  return defaults.some(icon => icon && (path === icon || path.endsWith(`/${icon}`)));
+}
+/** The placeholder is display only: the Actor and its token keep the image they have. */
+function markDefaultPortrait(actor, paperdoll, src) {
+  paperdoll.querySelector(":scope > .ir-portrait-hint")?.remove();
+  const isDefault = isDefaultPortrait(actor, src);
+  paperdoll.classList.toggle("ir-default-portrait", isDefault);
+  if (!isDefault || !actor.isOwner) return isDefault;
+  const hint = node("div", "ir-portrait-hint");
+  hint.append(node("span", "", local("PortraitHint")), node("strong", "", PORTRAIT_SIZE));
+  paperdoll.append(hint);
+  return isDefault;
+}
 function mountSidebar(app, root, state) {
   const card = root.querySelector(".sheet-body .sidebar .card");
   if (!card) return;
@@ -760,6 +780,9 @@ function mountSidebar(app, root, state) {
   const paperdoll = node("div", "ir-paperdoll");
   paperdoll.setAttribute("aria-label", local("EquipmentPanel")); paperdoll.append(portrait);
   paperdoll.append(...equipmentSlots(app, root)); card.append(paperdoll);
+  // The native picture is hidden by CSS, never given another src: Foundry saves
+  // the src of an editable picture to the Actor when the sheet is submitted.
+  markDefaultPortrait(app.actor, paperdoll, portrait.querySelector(":scope > :is(img, video)")?.getAttribute("src"));
   card.append(combatStrip(app), vitals);
   refreshPaperdoll(app, root);
   state.sidebar = card;
@@ -1353,5 +1376,6 @@ connectTidySheet({
   MODULE_ID, states, activeApps, local, node, rootOf, missingSystemFeatures, WEAPONS, PHYSICAL_TYPES,
   equipmentSlots, combatStrip, refreshPaperdoll, renderGrid, renderBags, gridDropSetup,
   getVisualItems, referenceCapacity, emptyMargin, parseDrop, readDragData, blockDrop,
-  keepDASSource, dropOnSlot, canEditSlot, isEquippable, toggleEquipped, removeSlot
+  keepDASSource, dropOnSlot, canEditSlot, isEquippable, toggleEquipped, removeSlot,
+  markDefaultPortrait, PORTRAIT_PLACEHOLDER
 });

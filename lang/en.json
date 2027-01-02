@@ -78,6 +78,7 @@
     "Slot_offhand2": "Off Hand 2",
     "NoWeapon": "No weapon in the active set",
     "NoSpellStats": "No native spellcasting statistics",
+    "PortraitHint": "Recommended portrait",
     "EquipmentPanel": "Equipment panel",
     "SwitchSet": "Switch to Weapon Set {number}",
     "CapacityNote": "Visual slots: {used} / {total} · {spare} spare · D&D5e controls encumbrance",

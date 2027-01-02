@@ -78,6 +78,7 @@
     "Slot_offhand2": "Mão secundária 2",
     "NoWeapon": "Nenhuma arma no conjunto ativo",
     "NoSpellStats": "Sem estatísticas nativas de conjuração",
+    "PortraitHint": "Imagem recomendada",
     "EquipmentPanel": "Painel de equipamentos",
     "SwitchSet": "Mudar para o Weapon Set {number}",
     "CapacityNote": "Slots visuais: {used} / {total} · {spare} de reserva · D&D5e controla a sobrecarga",
